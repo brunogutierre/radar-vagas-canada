@@ -18,7 +18,7 @@ export const routes: Routes = [
         ehPessoa(segmentos[1]?.path) || inject(Router).parseUrl('/vagas/bruno'),
       exigeLogin,
     ],
-    loadComponent: () => import('./pages/vagas-page').then((m) => m.VagasPage),
+    loadComponent: () => import('./pages/vagas/vagas-page').then((m) => m.VagasPage),
     title: 'Vagas · Radar de Vagas',
   },
   { path: '**', redirectTo: 'vagas/bruno' },

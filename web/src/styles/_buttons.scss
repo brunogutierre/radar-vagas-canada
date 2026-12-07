@@ -41,6 +41,7 @@
 
 .btn--ghost {
   border: 2px solid var(--border-strong);
+  background: transparent; // em <button>, sem isso fica o fundo padrão do navegador
   color: var(--text);
 
   &:hover {
