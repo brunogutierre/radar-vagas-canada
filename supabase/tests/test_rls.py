@@ -7,6 +7,7 @@ from conftest import USUARIO_BRUNO, USUARIO_ESTRANHO, USUARIO_MONICA
 TABELAS = [
     "pessoa", "empresa", "empresa_alias", "comunidade_rural", "empresa_rural",
     "cidade_grupo", "fonte_empresa", "vaga", "vaga_pessoa", "evento", "execucao",
+    "v_vaga_pessoa",
 ]  # fmt: skip
 
 
@@ -38,10 +39,28 @@ def test_membros_veem_tudo(conn, como, usuario):
 
 
 def test_visao_usa_indice_manual_quando_existe(conn, como):
-    conn.execute("update public.vaga_pessoa set indice_manual = 'baixo'")
+    conn.execute("update public.vaga_pessoa set indice_manual = 'baixo', prioridade = 1")
     with como("authenticated", USUARIO_BRUNO):
-        linha = conn.execute("select indice, indice_efetivo, empresa from public.v_vaga_pessoa")
-        assert linha.fetchone() == ("alto", "baixo", "Levio")
+        linha = conn.execute(
+            "select indice, indice_efetivo, empresa, prioridade, extras from public.v_vaga_pessoa"
+        )
+        assert linha.fetchone() == ("alto", "baixo", "Levio", 1, {})
+
+
+@pytest.mark.parametrize(
+    ("papel", "privilegio", "esperado"),
+    [
+        ("authenticated", "SELECT", True),
+        ("authenticated", "UPDATE", False),
+        ("authenticated", "INSERT", False),
+        ("anon", "SELECT", False),
+    ],
+)
+def test_privilegios_da_visao(conn, papel, privilegio, esperado):
+    tem = conn.execute(
+        "select has_table_privilege(%s, 'public.v_vaga_pessoa', %s)", (papel, privilegio)
+    ).fetchone()[0]
+    assert tem is esperado
 
 
 def test_visao_respeita_rls_de_quem_consulta(conn, como):

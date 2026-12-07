@@ -155,7 +155,8 @@ def _cargo_bruno(titulo: str, texto: str) -> tuple[int, int | None, list[str]]:
     return 2, None, ["Desenvolvimento, stack não informada: conferir se usa Angular/Java"]
 
 
-def _cargo_monica(texto: str) -> tuple[int, list[str]]:
+def _cargo_monica(titulo: str, texto: str) -> tuple[int, list[str]]:
+    """Área vem do título + descrição; chefia só do título ("reports to the manager")."""
     if _tem(texto, *_SAP):
         relevancia, motivos = 3, ["SAP/ERP"]
     elif _tem(texto, *_SISTEMAS):
@@ -166,7 +167,7 @@ def _cargo_monica(texto: str) -> tuple[int, list[str]]:
         relevancia, motivos = 1, ["Recepção (administrativo de entrada)"]
     else:
         return 0, []
-    if _tem(texto, *_CHEFIA):
+    if _tem(titulo, *_CHEFIA):
         relevancia -= 1
         motivos.append("Cargo de chefia")
     return max(relevancia, 0), motivos
@@ -210,15 +211,23 @@ def pontuar(
     grupo: str | None = None,
     provincia: str | None = None,
     hoje: date | None = None,
+    aceita_sem_permis: bool = False,
 ) -> Pontuacao:
-    """Pontua uma vaga para um perfil. Relevância 0 significa "não mostrar"."""
+    """Pontua uma vaga para um perfil. Relevância 0 significa "não mostrar".
+
+    `aceita_sem_permis`: a vaga aceita candidatos sem permis de trabalho, o que indica
+    empregador disposto a pedir LMIA (bônus para o Bruno, que tem permis fechado).
+    """
     texto = _normalizar(f"{titulo} {descricao or ''}")
     prioridade = None
     if pessoa == "bruno":
         relevancia, prioridade, motivos = _cargo_bruno(_normalizar(titulo), texto)
     else:
-        relevancia, motivos = _cargo_monica(texto)
+        relevancia, motivos = _cargo_monica(_normalizar(titulo), texto)
     if relevancia == 0:
         return Pontuacao(0, "baixo", motivos)
     bonus, motivos_empresa = _bonus_empresa(contexto, grupo, provincia, hoje or date.today())
+    if aceita_sem_permis and pessoa == "bruno":
+        bonus += 1
+        motivos_empresa.append("Aceita candidatos sem permis (provável LMIA)")
     return Pontuacao(relevancia, _indice(relevancia + bonus), motivos + motivos_empresa, prioridade)

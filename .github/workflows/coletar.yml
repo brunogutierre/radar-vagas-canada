@@ -1,0 +1,62 @@
+name: Coletar vagas
+
+on:
+  schedule:
+    - cron: "0 8 * * *" # 08:00 UTC ≈ 03:00/04:00 no Leste do Canadá
+  workflow_dispatch:
+    inputs:
+      carga_inicial:
+        description: "Sem o filtro de 48 h (primeira carga; leva mais tempo)"
+        type: boolean
+        default: false
+      limite_detalhes:
+        description: "Máximo de páginas de vaga lidas (Crawl-delay de 5 s cada)"
+        type: number
+        default: 120
+
+permissions:
+  contents: read
+
+# Uma rodada por vez; uma rodada manual espera a noturna terminar (e vice-versa)
+concurrency:
+  group: coletor
+  cancel-in-progress: false
+
+jobs:
+  jobbank:
+    name: Job Bank
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: coletor
+    steps:
+      - name: Verificar segredo do banco
+        id: segredo
+        env:
+          RADAR_DB_URL: ${{ secrets.RADAR_DB_URL }}
+        run: |
+          if [ -z "$RADAR_DB_URL" ]; then
+            echo "::notice::Segredo RADAR_DB_URL não configurado: coleta pulada."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+        working-directory: .
+      - if: steps.segredo.outputs.ok == 'true'
+        uses: actions/checkout@v7
+      - if: steps.segredo.outputs.ok == 'true'
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: coletor/pyproject.toml
+      - if: steps.segredo.outputs.ok == 'true'
+        run: pip install .
+      - if: steps.segredo.outputs.ok == 'true'
+        name: Coletar
+        env:
+          RADAR_DB_URL: ${{ secrets.RADAR_DB_URL }}
+          CARGA_INICIAL: ${{ inputs.carga_inicial && '--carga-inicial' || '' }}
+          LIMITE: ${{ inputs.limite_detalhes || 120 }}
+        run: python -m coletor coletar $CARGA_INICIAL --limite-detalhes "$LIMITE"

@@ -7,13 +7,17 @@ from contextlib import closing
 from datetime import date, timedelta
 from pathlib import Path
 
+import httpx
 import psycopg
 import pytest
 from psycopg import sql
 
+from coletor.http import ClienteHttp
+
 RAIZ = Path(__file__).resolve().parents[2]
 SUPABASE = RAIZ / "supabase"
 BANCO_TESTE = "radar_teste_coletor"
+FIXTURES = Path(__file__).parent / "fixtures"
 
 # Colunas da base local (empresas.db) usadas pelo seed
 _COLUNAS_BASE = """
@@ -95,6 +99,32 @@ def url_banco() -> str:
 def banco(url_banco: str) -> Iterator[psycopg.Connection]:
     """Conexão com as tabelas de dados zeradas antes de cada teste."""
     with psycopg.connect(url_banco) as conn:
-        conn.execute("truncate public.empresa, public.vaga restart identity cascade")
+        conn.execute(
+            "truncate public.empresa, public.vaga, public.execucao, public.cidade_grupo"
+            " restart identity cascade"
+        )
         conn.commit()
         yield conn
+
+
+def _responder_jobbank(requisicao: httpx.Request) -> httpx.Response:
+    """Busca devolve a página gravada; qualquer vaga devolve a página de detalhe gravada."""
+    vaga = "jobposting" in requisicao.url.path
+    nome = "jobbank_vaga_direta.html" if vaga else "jobbank_busca.html"
+    return httpx.Response(200, text=(FIXTURES / nome).read_text(encoding="utf-8"))
+
+
+@pytest.fixture
+def cliente_mock():
+    """Fábrica de ClienteHttp sem rede nem espera (padrão: Job Bank gravado)."""
+
+    def criar(responder=_responder_jobbank) -> ClienteHttp:
+        transporte = httpx.MockTransport(responder)
+        return ClienteHttp(transporte=transporte, intervalo_padrao=0, tentativas=1)
+
+    return criar
+
+
+@pytest.fixture
+def responder_jobbank():
+    return _responder_jobbank
