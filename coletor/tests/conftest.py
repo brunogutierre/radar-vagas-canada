@@ -3,6 +3,7 @@
 import os
 import sqlite3
 from collections.abc import Iterator
+from contextlib import closing
 from pathlib import Path
 
 import psycopg
@@ -55,7 +56,7 @@ EMPRESAS_EXEMPLO = [
 def base_local(tmp_path: Path) -> Path:
     """Base SQLite mínima no formato do empresas.db."""
     caminho = tmp_path / "empresas.db"
-    with sqlite3.connect(caminho) as base:
+    with closing(sqlite3.connect(caminho)) as base, base:
         base.execute(f"create table empresas ({_COLUNAS_BASE})")
         for linha in EMPRESAS_EXEMPLO:
             colunas = ", ".join(linha)

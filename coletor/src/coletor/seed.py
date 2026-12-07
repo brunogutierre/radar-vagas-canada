@@ -13,6 +13,7 @@ A carga é idempotente:
 import sqlite3
 from collections import defaultdict
 from collections.abc import Iterable, Iterator
+from contextlib import closing
 from dataclasses import astuple, dataclass, fields
 from pathlib import Path
 
@@ -72,7 +73,7 @@ def ler_base(caminho: Path) -> Iterator[tuple[EmpresaSeed, str]]:
 
     Devolve pares (empresa, origem), em que origem é 'lmia' ou 'aip' (só AIP, sem LMIA).
     """
-    with sqlite3.connect(f"file:{caminho}?mode=ro", uri=True) as base:
+    with closing(sqlite3.connect(f"file:{caminho}?mode=ro", uri=True)) as base:
         base.row_factory = sqlite3.Row
         for r in base.execute(_SQL_BASE):
             empresa = EmpresaSeed(
