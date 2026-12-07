@@ -160,3 +160,8 @@ def test_cli_coletar_sem_banco(jobbank_falso, monkeypatch):
     assert cli.main(["coletar", "--dry-run"]) == 0
     with pytest.raises(SystemExit, match=cli.VARIAVEL_BANCO):
         cli.main(["coletar"])
+
+
+def test_conectar_desliga_prepared_statements(url_banco):
+    with repo.conectar(url_banco) as conn:
+        assert conn.prepare_threshold is None

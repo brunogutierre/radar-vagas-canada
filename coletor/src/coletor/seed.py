@@ -23,6 +23,7 @@ from pathlib import Path
 
 import psycopg
 
+from coletor import repo
 from coletor.nomes import apelidos
 
 SUGESTAO_MINIMA = 2
@@ -183,5 +184,5 @@ def executar(base: Path, url_banco: str | None) -> dict[str, int]:
     apelidos_ = calcular_apelidos(pares)
     if url_banco is None:
         return {"empresas": len(pares), "apelidos": len(apelidos_)}
-    with psycopg.connect(url_banco) as conn:
+    with repo.conectar(url_banco) as conn:
         return gravar(conn, [e for e, _ in pares], apelidos_)

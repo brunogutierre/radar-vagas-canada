@@ -32,7 +32,7 @@ python3 -m venv .venv
 ## Comandos
 
 ```bash
-export RADAR_DB_URL=postgresql://…   # URL do Postgres com service role (Supabase: pooler, porta 6543)
+export RADAR_DB_URL=postgresql://…   # URL do Postgres com service role (Supabase: "Session pooler", porta 5432)
 python -m coletor seed --base /caminho/empresas.db [--dry-run]
 python -m coletor coletar [--dry-run] [--carga-inicial] [--limite-detalhes N]
 ```
