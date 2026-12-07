@@ -67,3 +67,23 @@ jobs:
       - run: ruff check supabase/tests --config coletor/pyproject.toml
       - run: ruff format --check supabase/tests --config coletor/pyproject.toml
       - run: pytest supabase/tests
+
+  web:
+    name: Web (lint, testes e build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run test:ci
+      - run: npm run build
