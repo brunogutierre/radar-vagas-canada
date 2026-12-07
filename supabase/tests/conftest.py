@@ -57,7 +57,8 @@ def _popular(conn: psycopg.Connection) -> None:
     )
     conn.execute(
         "insert into public.pessoa (id, nome, user_id) values"
-        " ('bruno', 'Bruno', %s), ('monica', 'Mônica', %s)",
+        " ('bruno', 'Bruno', %s), ('monica', 'Mônica', %s)"
+        " on conflict (id) do update set user_id = excluded.user_id",
         (USUARIO_BRUNO, USUARIO_MONICA),
     )
     conn.execute(
