@@ -108,6 +108,21 @@ coletor/.venv/bin/python -m coletor coletar --carga-inicial --limite-detalhes 30
 
 O Job Bank pede 5 s entre requisições (robots.txt). Por isso, a leitura das páginas de vaga tem limite por rodada (`--limite-detalhes`, padrão 120, cerca de 10 min).
 
+### Web (Angular)
+
+```bash
+cd web
+npm ci
+npm start                 # http://localhost:4200/radar-vagas-canada/
+npm run lint && npm run format:check
+npm run test:ci           # Vitest, cobertura mínima de 80%
+npm run build
+```
+
+- **Base visual copiada do hire-gts-quebec:** `src/styles/` (tokens "Canopy", base, layout, botões, fontes), `public/fonts/` e o componente de ícones.
+- **Padrões:** componentes standalone, `OnPush`, signals, parâmetros de rota como `input()` e páginas carregadas sob demanda.
+- **Sem SSR e sem i18n:** o app fica atrás de login (não há o que pré-renderizar para busca) e é usado só em português.
+
 ### Banco (migrações e regras de acesso)
 
 As migrações ficam em `supabase/migrations/`. Os testes aplicam as migrações num Postgres descartável, com um stub mínimo do ambiente Supabase (`supabase/tests/stub_supabase.sql`: papéis `anon`, `authenticated` e `service_role`, `auth.uid()`). Eles verificam as regras de acesso de cada papel.
