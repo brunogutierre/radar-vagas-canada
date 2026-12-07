@@ -10,10 +10,11 @@ Usa a página de busca (HTML), que traz mais campos que o feed Atom: modalidade
 O robots.txt pede 5 s entre requisições; o cliente HTTP respeita isso.
 """
 
+import html as html_lib
 import logging
 import re
 from collections.abc import Iterator
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 from urllib.parse import urlencode
 
@@ -29,6 +30,7 @@ URL_VAGA = f"https://{HOST}/jobsearch/jobposting/{{id}}"
 INTERVALO_SEGUNDOS = 5.0  # Crawl-delay do robots.txt
 RESULTADOS_POR_PAGINA = 25
 PAGINAS_MAXIMAS = 40
+TAMANHO_MAXIMO_DESCRICAO = 4000
 
 log = logging.getLogger(__name__)
 
@@ -66,7 +68,7 @@ def url_busca(consulta: Consulta, pagina: int = 1, dias: int | None = 2) -> str:
 def _texto(no: LexborNode | None) -> str | None:
     if no is None:
         return None
-    texto = re.sub(r"\s+", " ", no.text(deep=True)).strip()
+    texto = re.sub(r"\s+", " ", no.text(deep=True, separator=" ")).strip()
     return texto or None
 
 
@@ -151,4 +153,84 @@ def cliente_padrao() -> ClienteHttp:
     """Cliente com o Crawl-delay do Job Bank e TLS 1.2 (ver `contexto_tls12`)."""
     return ClienteHttp(
         intervalo_por_host={HOST: INTERVALO_SEGUNDOS}, verificar_tls=contexto_tls12()
+    )
+
+
+# ---------------------------------------------------------------- página da vaga
+
+
+@dataclass(frozen=True, slots=True)
+class Detalhe:
+    """O que a página de uma vaga acrescenta à linha da busca."""
+
+    titulo_original: str | None = None
+    descricao: str | None = None
+    valida_ate: date | None = None
+    tipo_emprego: str | None = None
+    quem_pode: tuple[str, ...] = ()
+    site_empresa: str | None = None
+
+    @property
+    def aceita_sem_permis(self) -> bool:
+        """Vaga aberta a quem ainda não tem permis: o empregador pretende pedir LMIA."""
+        return any("without a valid canadian work permit" in q.lower() for q in self.quem_pode)
+
+
+def _texto_html(trecho: str) -> str:
+    """Texto puro de um trecho que pode vir com HTML escapado (anúncios de parceiros)."""
+    arvore = LexborHTMLParser(f"<div>{html_lib.unescape(trecho)}</div>")
+    return re.sub(r"\s+", " ", arvore.text(separator=" ")).strip()
+
+
+def ler_detalhe(html: str) -> Detalhe:
+    arvore = LexborHTMLParser(html)
+    titulo_original = None
+    if fonte := arvore.css_first(".source-title-inner"):
+        if rotulo := fonte.css_first(".orig-title-label"):
+            rotulo.decompose()
+        titulo_original = _texto(fonte)
+    descricao = None
+    if no := arvore.css_first('[property="description"]'):
+        descricao = _texto_html(no.html or "")[:TAMANHO_MAXIMO_DESCRICAO] or None
+    valida_ate = None
+    if no := arvore.css_first('[property="validThrough"]'):
+        try:
+            valida_ate = date.fromisoformat((_texto(no) or "")[:10])
+        except ValueError:
+            valida_ate = None
+    tipo = arvore.css_first('[property="employmentType"]')
+    site = arvore.css_first('[property="hiringOrganization"] a.external')
+    return Detalhe(
+        titulo_original=titulo_original,
+        descricao=descricao,
+        valida_ate=valida_ate,
+        tipo_emprego=_texto(tipo),
+        quem_pode=tuple(t for li in arvore.css(".job-audience li") if (t := _texto(li))),
+        site_empresa=site.attributes.get("href") if site else None,
+    )
+
+
+def detalhar(cliente: ClienteHttp, vaga: VagaBruta) -> VagaBruta:
+    """Completa a vaga com a página dela: título original, descrição e requisitos.
+
+    Uma requisição por vaga (com o Crawl-delay): usar só nas vagas novas e relevantes.
+    """
+    detalhe = ler_detalhe(cliente.get(vaga.url).text)
+    extras: dict[str, str | bool] = dict(vaga.extras)
+    if detalhe.titulo_original:
+        extras["titulo_noc"] = vaga.titulo
+    if detalhe.valida_ate:
+        extras["valida_ate"] = detalhe.valida_ate.isoformat()
+    if detalhe.tipo_emprego:
+        extras["tipo_emprego"] = detalhe.tipo_emprego
+    if detalhe.quem_pode:
+        extras["quem_pode"] = "; ".join(detalhe.quem_pode)
+        extras["aceita_sem_permis"] = detalhe.aceita_sem_permis
+    if detalhe.site_empresa:
+        extras["site_empresa"] = detalhe.site_empresa
+    return replace(
+        vaga,
+        titulo=detalhe.titulo_original or vaga.titulo,
+        descricao=detalhe.descricao or vaga.descricao,
+        extras=extras,
     )
