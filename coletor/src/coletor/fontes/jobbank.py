@@ -1,0 +1,154 @@
+"""Adaptador do Job Bank (jobbank.gc.ca), o site oficial de vagas do governo do Canadá.
+
+Por que esta fonte vem primeiro:
+- empregadores que pedem LMIA em geral precisam anunciar no Job Bank;
+- o Job Bank também agrega anúncios de outros sites (Indeed, Talent.com, Jobillico,
+  CareerBeacon...), por um canal oficial.
+
+Usa a página de busca (HTML), que traz mais campos que o feed Atom: modalidade
+(presencial/híbrido/remoto), se foi publicada direto no Job Bank e o site de origem.
+O robots.txt pede 5 s entre requisições; o cliente HTTP respeita isso.
+"""
+
+import logging
+import re
+from collections.abc import Iterator
+from dataclasses import dataclass, field
+from datetime import date, datetime
+from urllib.parse import urlencode
+
+from selectolax.lexbor import LexborHTMLParser, LexborNode
+
+from coletor.http import ClienteHttp, contexto_tls12
+from coletor.modelos import Modalidade, VagaBruta
+
+FONTE = "jobbank"
+HOST = "www.jobbank.gc.ca"
+URL_BUSCA = f"https://{HOST}/jobsearch/jobsearch"
+URL_VAGA = f"https://{HOST}/jobsearch/jobposting/{{id}}"
+INTERVALO_SEGUNDOS = 5.0  # Crawl-delay do robots.txt
+RESULTADOS_POR_PAGINA = 25
+PAGINAS_MAXIMAS = 40
+
+log = logging.getLogger(__name__)
+
+# Texto do selo "telework" (vistos: "On site", "Hybrid"; remoto por precaução)
+_MODALIDADES: tuple[tuple[str, Modalidade], ...] = (
+    ("hybrid", "hibrido"),
+    ("remote", "remoto"),
+    ("on site", "presencial"),
+)
+_RE_LOCAL = re.compile(r"^(?P<cidade>.+?)\s*\((?P<prov>[A-Z]{2})\)\s*$")
+
+
+@dataclass(frozen=True, slots=True)
+class Consulta:
+    """Uma busca no Job Bank: por ocupação (NOC) ou por palavra-chave."""
+
+    nome: str
+    parametros: dict[str, str] = field(default_factory=dict)
+
+
+def url_busca(consulta: Consulta, pagina: int = 1, dias: int | None = 2) -> str:
+    """URL da página de resultados, mais recentes primeiro.
+
+    `dias=2` limita às vagas publicadas nas últimas 48 h (rodada diária);
+    `dias=None` traz todas as vagas ativas (carga inicial).
+    """
+    parametros = {**consulta.parametros, "sort": "D"}
+    if dias is not None:
+        parametros["fage"] = str(dias)
+    if pagina > 1:
+        parametros["page"] = str(pagina)
+    return f"{URL_BUSCA}?{urlencode(parametros)}"
+
+
+def _texto(no: LexborNode | None) -> str | None:
+    if no is None:
+        return None
+    texto = re.sub(r"\s+", " ", no.text(deep=True)).strip()
+    return texto or None
+
+
+def _data(texto: str | None) -> date | None:
+    if not texto:
+        return None
+    try:
+        return datetime.strptime(texto, "%B %d, %Y").date()
+    except ValueError:
+        return None
+
+
+def _vaga_do_artigo(artigo: LexborNode, consulta: Consulta) -> VagaBruta | None:
+    id_artigo = artigo.attributes.get("id") or ""
+    externo_id = id_artigo.removeprefix("article-")
+    titulo = _texto(artigo.css_first(".noctitle"))
+    if not externo_id.isdigit() or not titulo:
+        return None
+
+    cidade = provincia = None
+    if local := artigo.css_first("li.location"):
+        for inv in local.css(".wb-inv"):
+            inv.decompose()
+        if m := _RE_LOCAL.match(_texto(local) or ""):
+            cidade, provincia = m.group("cidade"), m.group("prov")
+
+    salario = _texto(artigo.css_first("li.salary"))
+    if salario:
+        salario = salario.removeprefix("Salary").strip() or None
+
+    modalidade_texto = (_texto(artigo.css_first(".flag .telework")) or "").lower()
+    origem = _texto(artigo.css_first("li.source .job-source .wb-inv"))
+
+    extras: dict[str, str | bool] = {"consulta": consulta.nome}
+    if origem:
+        extras["origem_anuncio"] = origem
+    if artigo.css_first(".flag .postedonJB") is not None:
+        extras["publicada_no_jobbank"] = True
+    if metodo := _texto(artigo.css_first(".flag .appmethod")):
+        extras["forma_candidatura"] = metodo
+
+    return VagaBruta(
+        fonte=FONTE,
+        externo_id=externo_id,
+        url=URL_VAGA.format(id=externo_id),
+        titulo=titulo,
+        empresa_nome=_texto(artigo.css_first("li.business")),
+        cidade=cidade,
+        provincia=provincia,
+        modalidade=next((m for chave, m in _MODALIDADES if chave in modalidade_texto), None),
+        salario=salario,
+        publicada_em=_data(_texto(artigo.css_first("li.date"))),
+        extras=extras,
+    )
+
+
+def ler_pagina(html: str, consulta: Consulta) -> tuple[list[VagaBruta], int | None]:
+    """Extrai as vagas de uma página de resultados e o total informado pelo site."""
+    arvore = LexborHTMLParser(html)
+    total = None
+    if contador := arvore.css_first("#results-count"):
+        digitos = re.sub(r"\D", "", contador.text())
+        total = int(digitos) if digitos else None
+    vagas = [v for a in arvore.css("article") if (v := _vaga_do_artigo(a, consulta))]
+    return vagas, total
+
+
+def buscar(cliente: ClienteHttp, consulta: Consulta, dias: int | None = 2) -> Iterator[VagaBruta]:
+    """Percorre as páginas de resultados de uma consulta."""
+    vistos = 0
+    for pagina in range(1, PAGINAS_MAXIMAS + 1):
+        html = cliente.get(url_busca(consulta, pagina, dias)).text
+        vagas, total = ler_pagina(html, consulta)
+        yield from vagas
+        vistos += len(vagas)
+        if len(vagas) < RESULTADOS_POR_PAGINA or (total is not None and vistos >= total):
+            return
+    log.warning("Consulta %s: parou no limite de %d páginas", consulta.nome, PAGINAS_MAXIMAS)
+
+
+def cliente_padrao() -> ClienteHttp:
+    """Cliente com o Crawl-delay do Job Bank e TLS 1.2 (ver `contexto_tls12`)."""
+    return ClienteHttp(
+        intervalo_por_host={HOST: INTERVALO_SEGUNDOS}, verificar_tls=contexto_tls12()
+    )
