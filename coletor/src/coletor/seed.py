@@ -2,7 +2,10 @@
 
 A base local é gerada fora deste repositório a partir das listas oficiais de LMIA e AIP
 (ver README principal). Aqui entram só as empresas relevantes para o radar:
-sugestão >= 2 para alguém, ou designadas no AIP.
+- sugestão >= 2 para algum perfil (ocupações de interesse);
+- designadas no AIP;
+- com LMIA nos últimos ANOS_LMIA_RECENTE anos, em qualquer ocupação: quem tem permis
+  fechado precisa de empregador disposto a pedir LMIA, então esse histórico vale por si só.
 
 A carga é idempotente:
   * empresas: upsert pela `chave`; dados oficiais são atualizados, mas `notas` e `site`
@@ -15,6 +18,7 @@ from collections import defaultdict
 from collections.abc import Iterable, Iterator
 from contextlib import closing
 from dataclasses import astuple, dataclass, fields
+from datetime import date
 from pathlib import Path
 
 import psycopg
@@ -22,6 +26,7 @@ import psycopg
 from coletor.nomes import apelidos
 
 SUGESTAO_MINIMA = 2
+ANOS_LMIA_RECENTE = 3
 
 _SQL_BASE = f"""
 select chave, nome, outros_nomes, provincias, provincia_principal, cidades, tipo_empresa,
@@ -30,6 +35,7 @@ select chave, nome, outros_nomes, provincias, provincia_principal, cidades, tipo
        bruno_sugestao, bruno_nocs, monica_sugestao, monica_nocs, tem_lmia
 from empresas
 where bruno_sugestao >= {SUGESTAO_MINIMA} or monica_sugestao >= {SUGESTAO_MINIMA} or tem_aip
+   or ultimo_lmia_fim >= :corte
 """
 
 
@@ -68,14 +74,16 @@ def _lista(valor: str | None, separador: str = ",") -> list[str]:
     return [p.strip() for p in valor.split(separador) if p.strip()]
 
 
-def ler_base(caminho: Path) -> Iterator[tuple[EmpresaSeed, str]]:
+def ler_base(caminho: Path, hoje: date | None = None) -> Iterator[tuple[EmpresaSeed, str]]:
     """Lê as empresas relevantes da base local.
 
     Devolve pares (empresa, origem), em que origem é 'lmia' ou 'aip' (só AIP, sem LMIA).
     """
+    hoje = hoje or date.today()
+    corte = hoje.replace(year=hoje.year - ANOS_LMIA_RECENTE).isoformat()
     with closing(sqlite3.connect(f"file:{caminho}?mode=ro", uri=True)) as base:
         base.row_factory = sqlite3.Row
-        for r in base.execute(_SQL_BASE):
+        for r in base.execute(_SQL_BASE, {"corte": corte}):
             empresa = EmpresaSeed(
                 chave=r["chave"],
                 nome=r["nome"],

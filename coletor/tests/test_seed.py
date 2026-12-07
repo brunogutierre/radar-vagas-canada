@@ -8,7 +8,12 @@ def _por_chave(base_local):
 
 
 def test_ler_base_aplica_recorte(base_local):
-    assert set(_por_chave(base_local)) == {"levio conseils", "corey craig", "d2d restaurant"}
+    assert set(_por_chave(base_local)) == {
+        "levio conseils",
+        "corey craig",
+        "d2d restaurant",
+        "saskatchewan health authority",
+    }
 
 
 def test_ler_base_converte_listas_e_tipos(base_local):
@@ -62,14 +67,14 @@ def _minimo(chave: str, nome: str) -> dict:
 
 
 def test_executar_sem_banco_so_conta(base_local):
-    assert seed.executar(base_local, None) == {"empresas": 3, "apelidos": 5}
+    assert seed.executar(base_local, None) == {"empresas": 4, "apelidos": 6}
 
 
 # ---------------------------------------------------------------- banco
 
 
 def test_gravar_insere_empresas_e_apelidos(base_local, banco, url_banco):
-    assert seed.executar(base_local, url_banco) == {"empresas": 3, "apelidos": 5}
+    assert seed.executar(base_local, url_banco) == {"empresas": 4, "apelidos": 6}
     linha = banco.execute(
         "select cidades, global_talent, ultimo_lmia_fim from public.empresa"
         " where chave = 'levio conseils'"
@@ -90,13 +95,13 @@ def test_gravar_e_idempotente_e_preserva_anotacoes(base_local, banco, url_banco)
 
     seed.executar(base_local, url_banco)
 
-    assert banco.execute("select count(*) from public.empresa").fetchone()[0] == 3
+    assert banco.execute("select count(*) from public.empresa").fetchone()[0] == 4
     assert banco.execute(
         "select notas from public.empresa where chave = 'levio conseils'"
     ).fetchone() == ("Usa Angular",)
     origens = dict(banco.execute("select alias_chave, origem from public.empresa_alias"))
     assert origens["levio"] == "manual"
-    assert len(origens) == 6  # 5 do seed + 1 manual
+    assert len(origens) == 7  # 6 do seed + 1 manual
 
 
 # ---------------------------------------------------------------- CLI
@@ -105,7 +110,7 @@ def test_gravar_e_idempotente_e_preserva_anotacoes(base_local, banco, url_banco)
 def test_cli_seed_dry_run(base_local, caplog):
     caplog.set_level("INFO")
     assert cli.main(["seed", "--base", str(base_local), "--dry-run"]) == 0
-    assert "seriam gravadas: 3" in caplog.text
+    assert "seriam gravadas: 4" in caplog.text
 
 
 def test_cli_seed_exige_url_do_banco(base_local, monkeypatch):

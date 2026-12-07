@@ -4,6 +4,7 @@ import os
 import sqlite3
 from collections.abc import Iterator
 from contextlib import closing
+from datetime import date, timedelta
 from pathlib import Path
 
 import psycopg
@@ -45,9 +46,14 @@ EMPRESAS_EXEMPLO = [
         "tem_lmia": 1, "tem_aip": 1, "aip_provincias": "NS",
         "bruno_sugestao": 0, "monica_sugestao": 2,
     },
-    {  # fora do recorte: sugestão baixa e sem AIP
+    {  # sugestão baixa, mas LMIA recente em outra ocupação: entra
+        "chave": "saskatchewan health authority", "nome": "Saskatchewan Health Authority",
+        "provincias": "SK", "tem_lmia": 1, "tem_aip": 0, "bruno_sugestao": 0,
+        "monica_sugestao": 0, "ultimo_lmia_fim": (date.today() - timedelta(days=200)).isoformat(),
+    },
+    {  # fora do recorte: sugestão baixa, sem AIP e LMIA antigo
         "chave": "pizza local", "nome": "Pizza Local Inc", "provincias": "ON", "tem_lmia": 1,
-        "tem_aip": 0, "bruno_sugestao": 0, "monica_sugestao": 1,
+        "tem_aip": 0, "bruno_sugestao": 0, "monica_sugestao": 1, "ultimo_lmia_fim": "2018-03-31",
     },
 ]  # fmt: skip
 

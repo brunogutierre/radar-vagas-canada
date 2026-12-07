@@ -84,7 +84,10 @@ export RADAR_DB_URL=postgresql://…   # service role; no Supabase, usar o poole
 coletor/.venv/bin/python -m coletor seed --base /caminho/empresas.db
 ```
 
-Entram as empresas com sugestão ≥ 2 para algum dos perfis ou designadas no AIP: cerca de 22 mil empresas, uns 30 MB no banco.
+Entram cerca de 94 mil empresas, uns 70 MB no banco, que se encaixam em pelo menos um destes critérios:
+- sugestão ≥ 2 para algum dos perfis;
+- designadas no AIP;
+- com LMIA nos últimos 3 anos, em qualquer ocupação. Para quem tem permis fechado, um empregador acostumado a pedir LMIA já é um sinal forte.
 
 ### Banco (migrações e regras de acesso)
 
