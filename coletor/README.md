@@ -17,3 +17,17 @@ python3 -m venv .venv
 | Módulo | Função |
 |---|---|
 | `coletor.nomes` | Normalização de nomes de empresas (`chave`, razão social × nome comercial, apelidos) |
+| `coletor.seed` | Carga das empresas relevantes da base local (`empresas.db`) no banco |
+| `coletor.cli` | Linha de comando (`python -m coletor …`) |
+
+## Comandos
+
+```bash
+export RADAR_DB_URL=postgresql://…   # URL do Postgres com service role (Supabase: pooler, porta 6543)
+python -m coletor seed --base /caminho/empresas.db [--dry-run]
+```
+
+O `seed` é idempotente:
+- atualiza os dados oficiais das empresas;
+- preserva `notas` e `site`, editados no app;
+- recria só os apelidos de origem LMIA/AIP.

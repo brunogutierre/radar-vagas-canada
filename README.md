@@ -77,6 +77,15 @@ python3 -m venv .venv
 
 O CI (`.github/workflows/ci.yml`) roda os mesmos passos em cada PR.
 
+**Carga das empresas.** A base de empresas (`empresas.db`) é gerada fora deste repositório, a partir das listas oficiais de LMIA e AIP. Ela não é versionada.
+
+```bash
+export RADAR_DB_URL=postgresql://…   # service role; no Supabase, usar o pooler (porta 6543)
+coletor/.venv/bin/python -m coletor seed --base /caminho/empresas.db
+```
+
+Entram as empresas com sugestão ≥ 2 para algum dos perfis ou designadas no AIP: cerca de 22 mil empresas, uns 30 MB no banco.
+
 ### Banco (migrações e regras de acesso)
 
 As migrações ficam em `supabase/migrations/`. Os testes aplicam as migrações num Postgres descartável, com um stub mínimo do ambiente Supabase (`supabase/tests/stub_supabase.sql`: papéis `anon`, `authenticated` e `service_role`, `auth.uid()`). Eles verificam as regras de acesso de cada papel.
