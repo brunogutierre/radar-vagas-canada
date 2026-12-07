@@ -1,25 +1,31 @@
 import { EnvironmentProviders, makeEnvironmentProviders } from '@angular/core';
-import { createClient } from '@supabase/supabase-js';
 import { Autenticacao, AutenticacaoDemo } from './auth/autenticacao';
-import { AutenticacaoSupabase } from './auth/autenticacao-supabase';
-import { ConfigRadar, CONFIG_RADAR } from './config';
+import { ConfigRadar } from './config';
 import { DemoApi } from './dados/demo-api';
 import { RadarApi } from './dados/radar-api';
-import { SupabaseApi } from './dados/supabase-api';
 
-/** Com config: Supabase (dados e login). Sem config: demonstração em memória. */
-export function provideRadar(config: ConfigRadar | null): EnvironmentProviders {
-  if (!config) {
-    return makeEnvironmentProviders([
-      { provide: CONFIG_RADAR, useValue: null },
-      { provide: RadarApi, useValue: new DemoApi() },
-      { provide: Autenticacao, useValue: new AutenticacaoDemo() },
-    ]);
-  }
-  const cliente = createClient(config.supabaseUrl, config.supabaseChave);
+export interface Implementacoes {
+  api: RadarApi;
+  autenticacao: Autenticacao;
+}
+
+export function implementacoesDemo(): Implementacoes {
+  return { api: new DemoApi(), autenticacao: new AutenticacaoDemo() };
+}
+
+/**
+ * Com config: Supabase (dados e login). Sem config: demonstração em memória.
+ * O supabase-js (~100 kB) é carregado sob demanda: a demonstração nem o baixa.
+ */
+export async function criarImplementacoes(config: ConfigRadar | null): Promise<Implementacoes> {
+  if (!config) return implementacoesDemo();
+  const { implementacoesSupabase } = await import('./supabase');
+  return implementacoesSupabase(config);
+}
+
+export function provideRadar(impl: Implementacoes = implementacoesDemo()): EnvironmentProviders {
   return makeEnvironmentProviders([
-    { provide: CONFIG_RADAR, useValue: config },
-    { provide: RadarApi, useValue: new SupabaseApi(cliente) },
-    { provide: Autenticacao, useValue: new AutenticacaoSupabase(cliente) },
+    { provide: RadarApi, useValue: impl.api },
+    { provide: Autenticacao, useValue: impl.autenticacao },
   ]);
 }

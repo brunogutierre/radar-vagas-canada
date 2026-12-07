@@ -9,7 +9,7 @@ describe('App', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes, withComponentInputBinding()), provideRadar(null)],
+      providers: [provideRouter(routes, withComponentInputBinding()), provideRadar()],
     });
   });
 
@@ -37,7 +37,7 @@ describe('App', () => {
 describe('rotas', () => {
   beforeEach(() =>
     TestBed.configureTestingModule({
-      providers: [provideRouter(routes, withComponentInputBinding()), provideRadar(null)],
+      providers: [provideRouter(routes, withComponentInputBinding()), provideRadar()],
     }),
   );
 
@@ -63,7 +63,7 @@ describe('App: sessão', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes, withComponentInputBinding()), provideRadar(null)],
+      providers: [provideRouter(routes, withComponentInputBinding()), provideRadar()],
     });
   });
 

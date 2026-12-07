@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import { AuthError, Session, SupabaseClient } from '@supabase/supabase-js';
+import type { AuthError, Session, SupabaseClient } from '@supabase/supabase-js';
 import { Autenticacao, Usuario } from './autenticacao';
 
 function usuarioDa(sessao: Session | null): Usuario | null {

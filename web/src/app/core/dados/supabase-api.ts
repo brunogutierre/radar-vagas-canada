@@ -1,4 +1,4 @@
-import { SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { PessoaId } from '../pessoas';
 import { COLUNAS_LISTA, Evento, Indice, Status, Vaga, VagaDetalhe } from './modelos';
 import { RadarApi } from './radar-api';
