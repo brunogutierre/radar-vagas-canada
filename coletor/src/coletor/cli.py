@@ -6,8 +6,6 @@ import os
 from collections.abc import Sequence
 from pathlib import Path
 
-import psycopg
-
 from coletor import coletar, consultas, repo, seed
 from coletor.fontes import jobbank
 
@@ -42,7 +40,7 @@ def _cmd_coletar(args: argparse.Namespace) -> int:
             )
             _imprimir(resumo)
             return 0
-        with psycopg.connect(url) as conn:
+        with repo.conectar(url) as conn:
             execucao = None if args.dry_run else repo.iniciar_execucao(conn, jobbank.FONTE)
             try:
                 resumo = coletar.coletar_jobbank(

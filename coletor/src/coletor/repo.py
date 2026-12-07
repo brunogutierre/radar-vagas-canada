@@ -17,6 +17,12 @@ from coletor.modelos import VagaBruta
 from coletor.pontuar import ContextoEmpresa, Pontuacao
 
 
+def conectar(url: str) -> psycopg.Connection:
+    """Conexão sem prepared statements: funciona também no pooler do Supabase em modo
+    transação (porta 6543), que não os suporta. O recomendado é o Session pooler (5432)."""
+    return psycopg.connect(url, prepare_threshold=None)
+
+
 @dataclass(frozen=True, slots=True)
 class DadosEmpresa:
     """Contexto da empresa para a pontuação (o de cada perfil sai de `sugestao_*`)."""

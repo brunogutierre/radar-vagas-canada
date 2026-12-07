@@ -89,7 +89,7 @@ O CI (`.github/workflows/ci.yml`) roda os mesmos passos em cada PR.
 **Carga das empresas.** A base de empresas (`empresas.db`) é gerada fora deste repositório, a partir das listas oficiais de LMIA e AIP. Ela não é versionada.
 
 ```bash
-export RADAR_DB_URL=postgresql://…   # service role; no Supabase, usar o pooler (porta 6543)
+export RADAR_DB_URL=postgresql://…   # service role; no Supabase, o "Session pooler" (porta 5432, IPv4)
 coletor/.venv/bin/python -m coletor seed --base /caminho/empresas.db
 ```
 
