@@ -68,3 +68,14 @@
     color: var(--on-hero);
   }
 }
+
+// Botão menor para o cabeçalho e barras de ferramentas (mantém o alvo de toque de 44px)
+.btn--compacto {
+  min-block-size: var(--target);
+  padding-inline: var(--sp-3);
+  font-size: var(--fs-sm);
+
+  app-icon {
+    --icon-size: 1rem;
+  }
+}
