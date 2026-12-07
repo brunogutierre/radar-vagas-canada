@@ -65,7 +65,19 @@ A pontuação é **determinística** (regras sobre título, descrição e contex
 
 ## Como rodar e testar
 
-As instruções são adicionadas conforme cada parte é implementada.
+### Coletor
+
+```bash
+cd coletor
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/ruff check . && .venv/bin/ruff format --check .
+.venv/bin/pytest --cov          # cobertura mínima de 80%
+```
+
+O CI (`.github/workflows/ci.yml`) roda os mesmos passos em cada PR.
+
+As instruções do banco e do site são adicionadas quando essas partes forem implementadas.
 
 ## Fontes de dados
 
