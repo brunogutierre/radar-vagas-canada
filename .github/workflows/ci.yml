@@ -17,6 +17,16 @@ jobs:
     name: Coletor (lint e testes)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: teste
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      RADAR_PG_TESTE: postgresql://postgres:teste@localhost:5432/postgres
     defaults:
       run:
         working-directory: coletor
