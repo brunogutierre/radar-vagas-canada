@@ -3,12 +3,13 @@ import { provideRouter, Router, withComponentInputBinding } from '@angular/route
 import { RouterTestingHarness } from '@angular/router/testing';
 import { App } from './app';
 import { routes } from './app.routes';
+import { provideRadar } from './core/provedores';
 
 describe('App', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes, withComponentInputBinding())],
+      providers: [provideRouter(routes, withComponentInputBinding()), provideRadar(null)],
     });
   });
 
@@ -36,7 +37,7 @@ describe('App', () => {
 describe('rotas', () => {
   beforeEach(() =>
     TestBed.configureTestingModule({
-      providers: [provideRouter(routes, withComponentInputBinding())],
+      providers: [provideRouter(routes, withComponentInputBinding()), provideRadar(null)],
     }),
   );
 
@@ -55,5 +56,25 @@ describe('rotas', () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/vagas/monica');
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Mônica');
+  });
+});
+
+describe('App: sessão', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [App],
+      providers: [provideRouter(routes, withComponentInputBinding()), provideRadar(null)],
+    });
+  });
+
+  it('na demonstração mostra o selo e "Sair" leva para /entrar', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('.selo-demo')?.textContent).toBe('Demonstração');
+    el.querySelector<HTMLButtonElement>('.tools button')!.click();
+    await fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/entrar');
+    expect(el.querySelector('.tools button')).toBeNull();
   });
 });

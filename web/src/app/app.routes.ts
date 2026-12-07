@@ -1,14 +1,22 @@
 import { inject } from '@angular/core';
 import { Router, Routes } from '@angular/router';
+import { exigeLogin, somenteDeslogado } from './core/auth/guardas';
 import { ehPessoa } from './core/pessoas';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'vagas/bruno' },
   {
+    path: 'entrar',
+    canMatch: [somenteDeslogado],
+    loadComponent: () => import('./pages/entrar-page').then((m) => m.EntrarPage),
+    title: 'Entrar · Radar de Vagas',
+  },
+  {
     path: 'vagas/:pessoa',
     canMatch: [
       (_route: unknown, segmentos: { path: string }[]) =>
         ehPessoa(segmentos[1]?.path) || inject(Router).parseUrl('/vagas/bruno'),
+      exigeLogin,
     ],
     loadComponent: () => import('./pages/vagas-page').then((m) => m.VagasPage),
     title: 'Vagas · Radar de Vagas',
