@@ -1,0 +1,78 @@
+# Radar de Vagas Canadá
+
+Sistema pessoal que procura todos os dias vagas de emprego no Canadá em empresas com histórico de contratar estrangeiros. As vagas ficam organizadas por perfil e por caminho de residência permanente, e o sistema acompanha cada candidatura.
+
+> Status: **em desenvolvimento**. Este README registra a arquitetura e as decisões; ele é atualizado a cada fase.
+
+## Objetivo
+
+- Encontrar vagas novas, de madrugada e sem custo de IA, em empresas que já receberam LMIA positiva ou são designadas no Programa de Imigração do Atlântico (AIP) ou nos pilotos rurais (RCIP/FCIP).
+- Mostrar as vagas numa página por perfil, com:
+  - empresa e contexto (último LMIA, AIP, Global Talent Stream);
+  - link para se inscrever;
+  - índice de interesse: alto, médio ou baixo.
+- Agrupar as vagas pelo caminho de PR possível: Quebec, Grandes cidades (Express Entry), Atlântico (AIP), Rural (RCIP/FCIP), Remoto e Outros.
+- Registrar status (cadastro feito, aguardando entrevista, recusado, sucesso…) e anotações por vaga.
+
+## Arquitetura
+
+```
+GitHub Actions (cron diário + execução manual)
+  └─ coletor (Python) ──(pooler Postgres, service role)──► Supabase (Postgres + Auth + RLS)
+                                                                  ▲
+GitHub Pages: app Angular ──(supabase-js, anon key, login)────────┘
+```
+
+| Pasta | Conteúdo |
+|---|---|
+| `coletor/` | Pacote Python: adaptadores de fontes, normalização, casamento de empresas, pontuação, gravação |
+| `web/` | App Angular (SPA estática) |
+| `supabase/migrations/` | Esquema do banco e políticas de acesso (RLS) |
+| `.github/workflows/` | CI, coleta diária, deploy do site |
+
+## Como a coleta funciona
+
+O ponto mais difícil do sistema: são milhares de empresas-alvo, e cada uma publica vagas num lugar diferente (Workday, Greenhouse, Lever, Oracle, SmartRecruiters, site próprio, só LinkedIn…). Por isso o coletor combina duas estratégias.
+
+1. **Busca por cargo, depois casa a empresa com a base.** Consulta fontes amplas por palavra-chave e ocupação (NOC) e depois casa o nome do empregador com a base de empresas.
+   - Job Bank (feed Atom público do governo). Empregadores que pedem LMIA em geral precisam anunciar lá.
+   - Agregadores com API gratuita: Adzuna e Jooble.
+   - Alertas por e-mail do LinkedIn e do Indeed.
+2. **Vigiar empresas prioritárias.** Para algumas centenas de empresas, detecta uma vez qual plataforma de vagas elas usam e consulta diariamente o endpoint JSON público dessa plataforma, comparando com a lista anterior.
+   - Para sites próprios, o fallback é o `JobPosting` em JSON-LD (schema.org).
+
+A pontuação é **determinística** (regras sobre título, descrição e contexto da empresa) e guarda os "motivos" de cada nota, que aparecem na interface.
+
+## Decisões de projeto
+
+| Decisão | Por quê |
+|---|---|
+| **Coletor em Python, sem IA na rotina diária** | Milhares de consultas por dia sairiam caras com IA. Python tem o melhor ecossistema para HTTP e parsing (httpx, rapidfuzz, JSON-LD) e reaproveita a normalização de nomes já usada na base de empresas. |
+| **GitHub Actions + Supabase + GitHub Pages** | Custo zero, sem servidor para manter e acesso pelo celular de qualquer lugar. O computador pessoal não precisa ficar ligado de madrugada. |
+| **Supabase com RLS** | Postgres de verdade, com login e regras de acesso no banco. O site só usa a chave pública (anon); a chave de serviço fica nos Secrets do GitHub e é usada só pelo coletor. |
+| **Sem scraping de LinkedIn e Indeed** | Os termos de uso proíbem robôs, e a conta pode ser bloqueada. O coletor lê os alertas de vaga que chegam por e-mail (IMAP, somente leitura) e não segue os links. |
+| **APIs e feeds públicos, com boa conduta** | Limite de requisições por host, cache HTTP (ETag), backoff, robots.txt e consultas leves (uma busca por empresa por dia). |
+| **Chave natural para empresas** | O identificador da empresa é o nome normalizado (sem acentos, pontuação e sufixos como Inc/Ltd), mais uma tabela de apelidos. Isso permite reimportar as listas oficiais sem quebrar vínculos. |
+| **Dados pessoais fora do git** | O repositório é público. Anotações, status e listas de trabalho ficam só no banco, protegidos por login. As fixtures de teste são sintéticas. |
+| **Angular 22 com design system próprio em SCSS** | Mesmo design ("Canopy") do projeto [hire-gts-quebec](https://github.com/brunogutierre/hire-gts-quebec): tokens CSS, claro e escuro, mobile-first, acessível. |
+
+## Stack
+
+- **Coletor:** Python 3.13, httpx, rapidfuzz, psycopg, pytest, ruff.
+- **Banco:** Supabase (Postgres 15+, Auth, RLS).
+- **Web:** Angular 22 (standalone, OnPush, signals), SCSS, Vitest, ESLint e Prettier.
+- **CI/CD:** GitHub Actions e GitHub Pages.
+
+## Como rodar e testar
+
+As instruções são adicionadas conforme cada parte é implementada.
+
+## Fontes de dados
+
+- [Positive LMIA Employers List (ESDC, dados abertos)](https://open.canada.ca/data/en/dataset/90fed587-1364-4f33-a9ee-208181dc0b97)
+- Listas de empresas designadas do AIP (NB, NS, PE, NL) e dos pilotos rurais (RCIP/FCIP)
+- [Job Bank](https://www.jobbank.gc.ca/)
+
+## Licença
+
+[MIT](LICENSE)

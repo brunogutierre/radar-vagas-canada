@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+coverage/
+test-results/
+
+# Segredos e dados locais (nunca versionar)
+.env
+.env.*
+!.env.exemplo
+*.db
+*.sqlite
+dados-locais/
+anotacoes.csv
+
+# Editores e sistema
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
+# Configuração local do Claude Code
+.claude/
+CLAUDE.md
+CLAUDE.local.md
