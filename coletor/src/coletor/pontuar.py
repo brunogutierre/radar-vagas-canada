@@ -85,6 +85,14 @@ _DEV = (
     r" web develop",
 )
 
+# Stacks que indicam vaga fora do foco (quando não há Angular/Java)
+_OUTRAS_STACKS = (
+    (r" python ", "Python"), (r" \.net | dotnet | c# ", ".NET/C#"), (r" php ", "PHP"),
+    (r" ruby ", "Ruby"), (r" golang | go lang ", "Go"), (r" react ", "React"),
+    (r" vue ", "Vue"), (r" node(\.?js)? ", "Node.js"), (r" kotlin ", "Kotlin"),
+    (r" swift ", "Swift"), (r" rust ", "Rust"), (r" c\+\+ ", "C++"),
+)  # fmt: skip
+
 _SAP = (r" sap ", r" s/4", r" s4 ?hana ", r" erp ", r" abap ", r" fico ", r" successfactors ")
 _SISTEMAS = (
     r" business systems? analyst",
@@ -124,23 +132,27 @@ _CHEFIA = (
 # ---------------------------------------------------------------- regras por perfil
 
 
-def _cargo_bruno(texto: str) -> tuple[int, int | None, list[str]]:
-    if _tem(texto, *_EXCLUIR_BRUNO):
+def _cargo_bruno(titulo: str, texto: str) -> tuple[int, int | None, list[str]]:
+    """Papel (frontend/fullstack/backend) vem do título; a stack, do título + descrição."""
+    if _tem(titulo, *_EXCLUIR_BRUNO):
         return 0, None, ["Estágio/júnior: fora do perfil pleno/sênior"]
     angular, java = _tem(texto, *_ANGULAR), _tem(texto, *_JAVA)
-    front, full, back = _tem(texto, *_FRONT), _tem(texto, *_FULL), _tem(texto, *_BACK)
-    dev = _tem(texto, *_DEV) or front or full or back
+    front, full, back = _tem(titulo, *_FRONT), _tem(titulo, *_FULL), _tem(titulo, *_BACK)
+    dev = _tem(titulo, *_DEV) or front or full or back
+    origem = "" if _tem(titulo, *_ANGULAR, *_JAVA) else " (descrição)"
     if angular and (full or java):
-        return 3, 2, ["Angular", "Fullstack/Java" if full else "Java"]
+        return 3, 2, [f"Angular{origem}", "Fullstack/Java" if full else "Java"]
     if angular:
-        return 3, 1, ["Angular", "Frontend"] if front else ["Angular"]
+        return 3, 1, [f"Angular{origem}", "Frontend"] if front else [f"Angular{origem}"]
     if java and (full or back or dev):
-        return 3, 3, ["Java", "Fullstack" if full else "Backend/desenvolvimento"]
+        return 3, 3, [f"Java{origem}", "Fullstack" if full else "Backend/desenvolvimento"]
     if java:
-        return 2, 4, ["Java mencionado"]
-    if dev:
-        return 2, None, ["Desenvolvimento, stack não informada: conferir se usa Angular/Java"]
-    return 0, None, []
+        return 2, 4, [f"Java mencionado{origem}"]
+    if not dev:
+        return 0, None, []
+    if outras := sorted({nome for padrao, nome in _OUTRAS_STACKS if re.search(padrao, texto)}):
+        return 1, None, [f"Stack diferente: {', '.join(outras)}"]
+    return 2, None, ["Desenvolvimento, stack não informada: conferir se usa Angular/Java"]
 
 
 def _cargo_monica(texto: str) -> tuple[int, list[str]]:
@@ -203,10 +215,7 @@ def pontuar(
     texto = _normalizar(f"{titulo} {descricao or ''}")
     prioridade = None
     if pessoa == "bruno":
-        relevancia, prioridade, motivos = _cargo_bruno(_normalizar(titulo))
-        if relevancia == 2 and prioridade is None and _tem(texto, *_ANGULAR, *_JAVA):
-            relevancia, prioridade = 3, 4  # título genérico, mas a descrição cita a stack
-            motivos = ["Descrição cita Angular/Java"]
+        relevancia, prioridade, motivos = _cargo_bruno(_normalizar(titulo), texto)
     else:
         relevancia, motivos = _cargo_monica(texto)
     if relevancia == 0:

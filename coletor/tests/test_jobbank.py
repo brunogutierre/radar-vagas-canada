@@ -110,3 +110,66 @@ def test_cliente_padrao_respeita_crawl_delay():
     cliente = jobbank.cliente_padrao()
     assert cliente._intervalos == {jobbank.HOST: 5.0}
     cliente.fechar()
+
+
+# ---------------------------------------------------------------- página da vaga
+
+DIRETA = Path(__file__).parent / "fixtures" / "jobbank_vaga_direta.html"
+PARCEIRO = Path(__file__).parent / "fixtures" / "jobbank_vaga_parceiro.html"
+
+
+def test_detalhe_de_vaga_publicada_no_jobbank():
+    d = jobbank.ler_detalhe(DIRETA.read_text(encoding="utf-8"))
+    assert d.titulo_original is None
+    assert "Computer and technology knowledge: Angular.js" in d.descricao
+    assert d.valida_ate == date(2026, 12, 26)
+    assert d.tipo_emprego == "Permanent employment Full time"
+    assert d.quem_pode == (
+        "a Canadian citizen",
+        "a permanent resident of Canada",
+        "a temporary resident of Canada with a valid work permit",
+    )
+    assert not d.aceita_sem_permis
+    assert d.site_empresa == "http://www.mewlogic.com"
+
+
+def test_detalhe_de_vaga_de_parceiro_desescapa_html():
+    d = jobbank.ler_detalhe(PARCEIRO.read_text(encoding="utf-8"))
+    assert d.titulo_original == "RQ2 - Software Developer - Senior"
+    assert d.descricao.startswith("RQ11712 - Software Developer - Senior")
+    assert "<" not in d.descricao
+    assert "&lt;" not in d.descricao
+    assert len(d.descricao) <= jobbank.TAMANHO_MAXIMO_DESCRICAO
+    assert d.quem_pode == ()
+
+
+def test_aceita_sem_permis():
+    d = jobbank.Detalhe(
+        quem_pode=("Other candidates with or without a valid Canadian work permit",)
+    )
+    assert d.aceita_sem_permis
+
+
+def test_detalhar_completa_a_vaga():
+    vaga = jobbank.ler_pagina(FIXTURE.read_text(encoding="utf-8"), CONSULTA)[0][0]
+    cliente, _ = _cliente_paginas([PARCEIRO.read_text(encoding="utf-8")])
+    completa = jobbank.detalhar(cliente, vaga)
+    assert completa.titulo == "RQ2 - Software Developer - Senior"
+    assert completa.extras["titulo_noc"] == "administrative assistant"
+    assert completa.extras["valida_ate"] == "2026-12-13"
+    assert "quem_pode" not in completa.extras
+    assert completa.descricao
+
+
+def test_detalhar_vaga_direta_registra_quem_pode():
+    vaga = jobbank.ler_pagina(FIXTURE.read_text(encoding="utf-8"), CONSULTA)[0][0]
+    cliente, _ = _cliente_paginas([DIRETA.read_text(encoding="utf-8")])
+    completa = jobbank.detalhar(cliente, vaga)
+    assert completa.titulo == vaga.titulo
+    assert completa.extras["aceita_sem_permis"] is False
+    assert completa.extras["site_empresa"] == "http://www.mewlogic.com"
+    assert completa.extras["tipo_emprego"] == "Permanent employment Full time"
+
+
+def test_detalhe_de_pagina_vazia():
+    assert jobbank.ler_detalhe("<html></html>") == jobbank.Detalhe()

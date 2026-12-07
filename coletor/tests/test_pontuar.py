@@ -35,10 +35,29 @@ def test_cargo_bruno(titulo, relevancia, prioridade):
     assert (p.relevancia, p.prioridade) == (relevancia, prioridade)
 
 
-def test_descricao_com_stack_promove_titulo_generico():
-    p = pontuar("bruno", "software developer", "We use Angular 18 and TypeScript", hoje=HOJE)
-    assert (p.relevancia, p.prioridade) == (3, 4)
-    assert "Descrição cita Angular/Java" in p.motivos
+@pytest.mark.parametrize(
+    ("titulo", "descricao", "relevancia", "prioridade", "motivo"),
+    [
+        ("software developer", "We use Angular 18 and TypeScript", 3, 1, "Angular (descrição)"),
+        ("Full Stack Developer", "Spring Boot, Java 21, Angular", 3, 2, "Angular (descrição)"),
+        ("Backend Developer", "Java 17 and Kafka", 3, 3, "Java (descrição)"),
+        ("Backend Software Engineer", "Python, FastAPI", 1, None, "Stack diferente: Python"),
+        (
+            "Web developer",
+            "React, Node.js and C#",
+            1,
+            None,
+            "Stack diferente: .NET/C#, Node.js, React",
+        ),
+        ("QA Analyst", "Selenium with Java", 2, 4, "Java mencionado (descrição)"),
+        ("software developer", "Great team, hybrid work", 2, None, None),
+    ],
+)
+def test_descricao_define_a_stack(titulo, descricao, relevancia, prioridade, motivo):
+    p = pontuar("bruno", titulo, descricao, hoje=HOJE)
+    assert (p.relevancia, p.prioridade) == (relevancia, prioridade)
+    if motivo:
+        assert motivo in p.motivos
 
 
 def test_descricao_nao_promove_estagio():
