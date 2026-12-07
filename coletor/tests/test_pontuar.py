@@ -91,6 +91,11 @@ def test_monica_usa_descricao():
     assert pontuar("monica", "Consultant", "Implementation of SAP MM", hoje=HOJE).relevancia == 3
 
 
+def test_chefia_na_descricao_nao_penaliza():
+    p = pontuar("monica", "Executive Assistant", "Reports to the Director", hoje=HOJE)
+    assert p.relevancia == 2
+
+
 # ---------------------------------------------------------------- índice e empresa
 
 
@@ -127,3 +132,11 @@ def test_aip_so_conta_na_provincia_designada():
 def test_irrelevante_nao_calcula_empresa():
     p = pontuar("monica", "Truck driver", contexto=LMIA_RECENTE, hoje=HOJE)
     assert (p.relevancia, p.indice, p.motivos) == (0, "baixo", [])
+
+
+def test_aceitar_sem_permis_da_bonus_so_ao_bruno():
+    bruno = pontuar("bruno", "software developer", hoje=HOJE, aceita_sem_permis=True)
+    monica = pontuar("monica", "administrative assistant", hoje=HOJE, aceita_sem_permis=True)
+    assert bruno.indice == "medio"
+    assert "Aceita candidatos sem permis (provável LMIA)" in bruno.motivos
+    assert monica.indice == "baixo"
