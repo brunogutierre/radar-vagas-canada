@@ -77,7 +77,29 @@ python3 -m venv .venv
 
 O CI (`.github/workflows/ci.yml`) roda os mesmos passos em cada PR.
 
-As instruções do banco e do site são adicionadas quando essas partes forem implementadas.
+### Banco (migrações e regras de acesso)
+
+As migrações ficam em `supabase/migrations/`. Os testes aplicam as migrações num Postgres descartável, com um stub mínimo do ambiente Supabase (`supabase/tests/stub_supabase.sql`: papéis `anon`, `authenticated` e `service_role`, `auth.uid()`). Eles verificam as regras de acesso de cada papel.
+
+```bash
+podman run -d --name radar-pg -e POSTGRES_PASSWORD=teste -p 54329:5432 postgres:17   # ou docker
+export RADAR_PG_TESTE=postgresql://postgres:teste@127.0.0.1:54329/postgres
+coletor/.venv/bin/pytest supabase/tests
+```
+
+**Modelo de acesso:**
+
+| Papel | Pode |
+|---|---|
+| `anon` (sem login) | Nada |
+| Usuário logado sem perfil em `pessoa` | Nada (consultas voltam vazias) |
+| Membro (Bruno ou Mônica) | Ler tudo. Mudar status e índice manual das vagas, registrar notas, anotar empresas (`notas`, `site`) e cadastrar ou corrigir fontes de vagas |
+| `service_role` (coletor) | Tudo; a chave fica só nos Secrets do GitHub |
+
+- Toda mudança de status ou de índice gera automaticamente um registro em `evento`, por gatilho no banco.
+- O histórico não pode ser apagado pelo app.
+
+As instruções do site são adicionadas quando essa parte for implementada.
 
 ## Fontes de dados
 

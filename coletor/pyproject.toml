@@ -12,7 +12,7 @@ license = "MIT"
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "pytest-cov>=6", "ruff>=0.8"]
+dev = ["pytest>=8", "pytest-cov>=6", "ruff>=0.8", "psycopg[binary]>=3.2"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
