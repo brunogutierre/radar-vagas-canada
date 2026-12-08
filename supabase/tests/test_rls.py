@@ -7,7 +7,7 @@ from conftest import USUARIO_BRUNO, USUARIO_ESTRANHO, USUARIO_MONICA
 TABELAS = [
     "pessoa", "empresa", "empresa_alias", "comunidade_rural", "empresa_rural",
     "cidade_grupo", "fonte_empresa", "vaga", "vaga_pessoa", "evento", "execucao",
-    "v_vaga_pessoa",
+    "v_vaga_pessoa", "alerta_email",
 ]  # fmt: skip
 
 

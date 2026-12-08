@@ -68,6 +68,17 @@ jobs:
       - run: ruff format --check supabase/tests --config coletor/pyproject.toml
       - run: pytest supabase/tests
 
+  apps-script:
+    name: Apps Script (testes)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node --test "apps-script/*.test.js"
+
   web:
     name: Web (lint, testes e build)
     runs-on: ubuntu-latest

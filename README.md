@@ -20,7 +20,9 @@ Sistema pessoal que procura todos os dias vagas de emprego no Canadá em empresa
 GitHub Actions (cron diário + execução manual)
   └─ coletor (Python) ──(pooler Postgres, service role)──► Supabase (Postgres + Auth + RLS)
                                                                   ▲
-GitHub Pages: app Angular ──(supabase-js, anon key, login)────────┘
+GitHub Pages: app Angular ──(supabase-js, anon key, login)────────┤
+                                                                  │
+Gmail: alertas de vaga ──(Apps Script, chave pública + segredo)───┘
 ```
 
 | Pasta | Conteúdo |
@@ -28,6 +30,7 @@ GitHub Pages: app Angular ──(supabase-js, anon key, login)──────
 | `coletor/` | Pacote Python: adaptadores de fontes, normalização, casamento de empresas, pontuação, gravação |
 | `web/` | App Angular (SPA estática) |
 | `supabase/migrations/` | Esquema do banco e políticas de acesso (RLS) |
+| `apps-script/` | Script do Gmail que envia os alertas de vaga para o banco ([guia](apps-script/README.md)) |
 | `.github/workflows/` | CI, coleta diária, deploy do site |
 
 ## Como a coleta funciona
@@ -37,7 +40,7 @@ O ponto mais difícil do sistema: são milhares de empresas-alvo, e cada uma pub
 1. **Busca por cargo, depois casa a empresa com a base.** Consulta fontes amplas por palavra-chave e ocupação (NOC) e depois casa o nome do empregador com a base de empresas.
    - Job Bank (busca pública do governo, por NOC e palavra-chave, últimas 48 h). Empregadores que pedem LMIA em geral precisam anunciar lá, e o site também agrega Indeed, Talent.com e outros parceiros.
    - Agregadores com API gratuita: Adzuna e Jooble.
-   - Alertas por e-mail do LinkedIn e do Indeed.
+   - Alertas por e-mail do LinkedIn, Indeed, Jobillico, Talent.com e Eluta. Um Apps Script no Gmail envia cada alerta para a tabela `alerta_email` ([guia](apps-script/README.md)), e o coletor extrai as vagas. Workopolis e Glassdoor ficaram de fora porque hoje repetem as vagas do Indeed ([Wikipedia](https://en.wikipedia.org/wiki/Workopolis), [Glassdoor](https://www.glassdoor.ca/about/onelogin/)).
 2. **Vigiar empresas prioritárias.** Para algumas centenas de empresas, detecta uma vez qual plataforma de vagas elas usam e consulta diariamente o endpoint JSON público dessa plataforma, comparando com a lista anterior.
    - Para sites próprios, o fallback é o `JobPosting` em JSON-LD (schema.org).
 
@@ -110,6 +113,7 @@ Para residência permanente por esses programas, a oferta precisa vir de uma **e
 | Decisão | Por quê |
 |---|---|
 | **Coletor em Python, sem IA na rotina diária** | Milhares de consultas por dia sairiam caras com IA. Python tem o melhor ecossistema para HTTP e parsing (httpx, rapidfuzz, JSON-LD) e reaproveita a normalização de nomes já usada na base de empresas. |
+| **Alertas por e-mail via Apps Script no Gmail do dono** | É o único caminho permitido para LinkedIn e Indeed, que proíbem raspagem. Dispensa e-mail novo e senha de app. O script só entrega o e-mail; a extração fica no coletor, testada, para que uma mudança de layout se resolva no repositório. A entrada no banco usa um segredo próprio e só insere. |
 | **GitHub Actions + Supabase + GitHub Pages** | Custo zero, sem servidor para manter e acesso pelo celular de qualquer lugar. O computador pessoal não precisa ficar ligado de madrugada. |
 | **Supabase com RLS** | Postgres de verdade, com login e regras de acesso no banco. O site só usa a chave pública (anon); a chave de serviço fica nos Secrets do GitHub e é usada só pelo coletor. |
 | **Sem scraping de LinkedIn e Indeed** | Os termos de uso proíbem robôs, e a conta pode ser bloqueada. O coletor lê os alertas de vaga que chegam por e-mail (IMAP, somente leitura) e não segue os links. |
