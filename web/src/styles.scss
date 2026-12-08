@@ -1,0 +1,7 @@
+// Estilos globais: o design system "Canopy" do projeto hire-gts-quebec.
+// Os estilos de componente fazem @use só de 'breakpoints'.
+@use 'styles/tokens';
+@use 'styles/fonts';
+@use 'styles/base';
+@use 'styles/buttons';
+@use 'styles/layout';

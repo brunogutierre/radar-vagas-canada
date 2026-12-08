@@ -1,0 +1,67 @@
+<header class="page-header">
+  <p class="eyebrow">Vagas</p>
+  <h1>{{ nome() }}</h1>
+  @if (vagas.hasValue()) {
+    <p class="lead" aria-live="polite">
+      {{ visiveis().length }} {{ visiveis().length === 1 ? 'vaga' : 'vagas' }} neste filtro ·
+      {{ recentes().size }} {{ recentes().size === 1 ? 'nova' : 'novas' }} desde a última coleta
+    </p>
+  }
+</header>
+
+<div class="filtros">
+  <nav class="abas" aria-label="Grupos de residência permanente">
+    @for (aba of abas(); track aba.grupo) {
+      <a
+        [routerLink]="[]"
+        [queryParams]="{ grupo: aba.grupo === 'todos' ? null : aba.grupo }"
+        queryParamsHandling="merge"
+        [attr.aria-current]="filtros().grupo === aba.grupo ? 'page' : null"
+      >
+        {{ aba.rotulo }} <span class="total">{{ aba.total }}</span>
+      </a>
+    }
+  </nav>
+
+  <div class="selects">
+    <label>
+      Status
+      <select (change)="filtrarPor('status', $event)">
+        @for (o of opcoesStatus; track o.valor) {
+          <option [value]="o.valor" [selected]="filtros().status === o.valor">
+            {{ o.rotulo }}
+          </option>
+        }
+      </select>
+    </label>
+    <label>
+      Índice
+      <select (change)="filtrarPor('indice', $event)">
+        @for (o of opcoesIndice; track o.valor) {
+          <option [value]="o.valor" [selected]="filtros().indice === o.valor">
+            {{ o.rotulo }}
+          </option>
+        }
+      </select>
+    </label>
+  </div>
+</div>
+
+@if (vagas.isLoading() && !vagas.hasValue()) {
+  <p class="aviso" role="status">Carregando vagas…</p>
+} @else if (vagas.error()) {
+  <div class="aviso" role="alert">
+    <p>Não foi possível carregar as vagas.</p>
+    <button class="btn btn--ghost btn--compacto" type="button" (click)="vagas.reload()">
+      Tentar de novo
+    </button>
+  </div>
+} @else if (visiveis().length === 0) {
+  <p class="aviso">Nenhuma vaga neste filtro.</p>
+} @else {
+  <ul class="lista">
+    @for (vaga of visiveis(); track vaga.id) {
+      <li><app-vaga-card [vaga]="vaga" [recente]="recentes().has(vaga.id)" /></li>
+    }
+  </ul>
+}

@@ -35,11 +35,20 @@ GitHub Pages: app Angular ──(supabase-js, anon key, login)──────
 O ponto mais difícil do sistema: são milhares de empresas-alvo, e cada uma publica vagas num lugar diferente (Workday, Greenhouse, Lever, Oracle, SmartRecruiters, site próprio, só LinkedIn…). Por isso o coletor combina duas estratégias.
 
 1. **Busca por cargo, depois casa a empresa com a base.** Consulta fontes amplas por palavra-chave e ocupação (NOC) e depois casa o nome do empregador com a base de empresas.
-   - Job Bank (feed Atom público do governo). Empregadores que pedem LMIA em geral precisam anunciar lá.
+   - Job Bank (busca pública do governo, por NOC e palavra-chave, últimas 48 h). Empregadores que pedem LMIA em geral precisam anunciar lá, e o site também agrega Indeed, Talent.com e outros parceiros.
    - Agregadores com API gratuita: Adzuna e Jooble.
    - Alertas por e-mail do LinkedIn e do Indeed.
 2. **Vigiar empresas prioritárias.** Para algumas centenas de empresas, detecta uma vez qual plataforma de vagas elas usam e consulta diariamente o endpoint JSON público dessa plataforma, comparando com a lista anterior.
    - Para sites próprios, o fallback é o `JobPosting` em JSON-LD (schema.org).
+
+**Rodada noturna** (`.github/workflows/coletar.yml`, 08:00 UTC, ou manual em *Actions → Coletar vagas*):
+1. roda as consultas de cada perfil (`coletor/src/coletor/consultas.py`); uma consulta com falha não derruba as outras;
+2. vagas já conhecidas só têm `ultima_vez` atualizada;
+3. vagas novas são avaliadas pelo título; as relevantes têm a página completa lida (descrição, título original, "quem pode se candidatar") e são reavaliadas;
+4. grava vaga e pontuação por perfil, sem tocar em status, índice manual e notas;
+5. registra a rodada na tabela `execucao` (status `ok`, `parcial` ou `erro`).
+
+Sem o segredo `RADAR_DB_URL`, o workflow termina sem fazer nada (útil em forks).
 
 A pontuação é **determinística** (regras sobre título, descrição e contexto da empresa) e guarda os "motivos" de cada nota, que aparecem na interface.
 
@@ -77,7 +86,66 @@ python3 -m venv .venv
 
 O CI (`.github/workflows/ci.yml`) roda os mesmos passos em cada PR.
 
-As instruções do banco e do site são adicionadas quando essas partes forem implementadas.
+**Carga das empresas.** A base de empresas (`empresas.db`) é gerada fora deste repositório, a partir das listas oficiais de LMIA e AIP. Ela não é versionada.
+
+```bash
+export RADAR_DB_URL=postgresql://…   # service role; no Supabase, o "Session pooler" (porta 5432, IPv4)
+coletor/.venv/bin/python -m coletor seed --base /caminho/empresas.db
+```
+
+Entram cerca de 94 mil empresas, uns 70 MB no banco, que se encaixam em pelo menos um destes critérios:
+- sugestão ≥ 2 para algum dos perfis;
+- designadas no AIP;
+- com LMIA nos últimos 3 anos, em qualquer ocupação. Para quem tem permis fechado, um empregador acostumado a pedir LMIA já é um sinal forte.
+
+**Coleta.**
+
+```bash
+coletor/.venv/bin/python -m coletor coletar --dry-run   # só imprime; sem RADAR_DB_URL nem lê o banco
+coletor/.venv/bin/python -m coletor coletar             # grava (precisa de RADAR_DB_URL)
+coletor/.venv/bin/python -m coletor coletar --carga-inicial --limite-detalhes 300
+```
+
+O Job Bank pede 5 s entre requisições (robots.txt). Por isso, a leitura das páginas de vaga tem limite por rodada (`--limite-detalhes`, padrão 120, cerca de 10 min).
+
+### Web (Angular)
+
+```bash
+cd web
+npm ci
+npm start                 # http://localhost:4200/radar-vagas-canada/
+npm run lint && npm run format:check
+npm run test:ci           # Vitest, cobertura mínima de 80%
+npm run build
+```
+
+- **Base visual copiada do hire-gts-quebec:** `src/styles/` (tokens "Canopy", base, layout, botões, fontes), `public/fonts/` e o componente de ícones.
+- **Padrões:** componentes standalone, `OnPush`, signals, parâmetros de rota como `input()` e páginas carregadas sob demanda.
+- **Sem SSR e sem i18n:** o app fica atrás de login (não há o que pré-renderizar para busca) e é usado só em português.
+
+### Banco (migrações e regras de acesso)
+
+As migrações ficam em `supabase/migrations/`. Os testes aplicam as migrações num Postgres descartável, com um stub mínimo do ambiente Supabase (`supabase/tests/stub_supabase.sql`: papéis `anon`, `authenticated` e `service_role`, `auth.uid()`). Eles verificam as regras de acesso de cada papel.
+
+```bash
+podman run -d --name radar-pg -e POSTGRES_PASSWORD=teste -p 54329:5432 postgres:17   # ou docker
+export RADAR_PG_TESTE=postgresql://postgres:teste@127.0.0.1:54329/postgres
+coletor/.venv/bin/pytest supabase/tests
+```
+
+**Modelo de acesso:**
+
+| Papel | Pode |
+|---|---|
+| `anon` (sem login) | Nada |
+| Usuário logado sem perfil em `pessoa` | Nada (consultas voltam vazias) |
+| Membro (Bruno ou Mônica) | Ler tudo. Mudar status e índice manual das vagas, registrar notas, anotar empresas (`notas`, `site`) e cadastrar ou corrigir fontes de vagas |
+| `service_role` (coletor) | Tudo; a chave fica só nos Secrets do GitHub |
+
+- Toda mudança de status ou de índice gera automaticamente um registro em `evento`, por gatilho no banco.
+- O histórico não pode ser apagado pelo app.
+
+As instruções do site são adicionadas quando essa parte for implementada.
 
 ## Fontes de dados
 
