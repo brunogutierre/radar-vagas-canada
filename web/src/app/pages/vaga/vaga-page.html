@@ -1,0 +1,118 @@
+<a class="voltar" [routerLink]="['/vagas', pessoa()]">
+  <app-icon name="arrow-left" /> Vagas · {{ nome() }}
+</a>
+
+@if (vaga.isLoading() && !vaga.hasValue()) {
+  <p class="aviso" role="status">Carregando vaga…</p>
+} @else if (vaga.error()) {
+  <div class="aviso" role="alert">
+    <p>Não foi possível carregar a vaga.</p>
+    <button class="btn btn--ghost btn--compacto" type="button" (click)="vaga.reload()">
+      Tentar de novo
+    </button>
+  </div>
+} @else if (vaga.value(); as v) {
+  <header class="page-header">
+    <p class="eyebrow">
+      {{ v.grupo ? rotuloGrupo[v.grupo] : 'Vaga' }}{{ v.regiao ? ' · ' + v.regiao : '' }}
+    </p>
+    <h1>{{ v.titulo }}</h1>
+    <ul class="meta">
+      <li><app-icon name="building" />{{ empresa() }}</li>
+      <li><app-icon name="map-pin" />{{ local() }}</li>
+      @if (v.publicada_em) {
+        <li><app-icon name="calendar" />Publicada em {{ v.publicada_em | date: 'd MMM y' }}</li>
+      }
+      @if (v.salario) {
+        <li class="salario">{{ v.salario }}</li>
+      }
+    </ul>
+    <a class="btn btn--primary" [href]="v.url" target="_blank" rel="noopener">
+      Ver anúncio e candidatar-se <app-icon name="external-link" />
+      <span class="visually-hidden">(abre em nova aba)</span>
+    </a>
+  </header>
+
+  <div class="colunas">
+    <section class="bloco" aria-labelledby="acompanhamento">
+      <h2 id="acompanhamento">Acompanhamento</h2>
+      <div class="campos">
+        <label>
+          Status
+          <select [disabled]="salvando()" (change)="mudarStatus($event)">
+            @for (o of opcoesStatus; track o.valor) {
+              <option [value]="o.valor" [selected]="v.status === o.valor">{{ o.rotulo }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          Índice
+          <select [disabled]="salvando()" (change)="mudarIndice($event)">
+            <option value="automatico" [selected]="!v.indice_manual">
+              Automático ({{ rotuloIndice[v.indice] }})
+            </option>
+            @for (o of opcoesIndice; track o.valor) {
+              <option [value]="o.valor" [selected]="v.indice_manual === o.valor">
+                {{ o.rotulo }}
+              </option>
+            }
+          </select>
+        </label>
+      </div>
+
+      <form class="nota" (submit)="$event.preventDefault(); anotar(campoNota)">
+        <label for="nota">Nova anotação</label>
+        <textarea id="nota" #campoNota rows="3" maxlength="2000"></textarea>
+        <button class="btn btn--primary btn--compacto" type="submit" [disabled]="salvando()">
+          Adicionar anotação
+        </button>
+      </form>
+
+      <p class="mensagem" [attr.data-tipo]="mensagem()?.tipo" role="status">
+        {{ mensagem()?.texto }}
+      </p>
+
+      <h3>Histórico</h3>
+      @if (eventos.value()?.length) {
+        <ol class="linha-do-tempo">
+          @for (e of eventos.value(); track e.id) {
+            <li [attr.data-tipo]="e.tipo">
+              <time [attr.datetime]="e.criado_em">{{ e.criado_em | date: 'd MMM y, HH:mm' }}</time>
+              <p>{{ descrever(e) }}</p>
+            </li>
+          }
+        </ol>
+      } @else {
+        <p class="vazio">Nada registrado ainda.</p>
+      }
+    </section>
+
+    <section class="bloco" aria-labelledby="porque">
+      <h2 id="porque">Por que esse índice</h2>
+      <ul class="motivos">
+        @for (motivo of v.motivos; track motivo) {
+          <li>{{ motivo }}</li>
+        }
+      </ul>
+      @if (extras().length) {
+        <dl class="extras">
+          @for (x of extras(); track x.rotulo) {
+            <div>
+              <dt>{{ x.rotulo }}</dt>
+              <dd>{{ x.valor }}</dd>
+            </div>
+          }
+        </dl>
+      }
+    </section>
+  </div>
+
+  @if (v.descricao) {
+    <section class="bloco descricao" aria-labelledby="descricao">
+      <h2 id="descricao">Descrição (trecho)</h2>
+      <p>{{ v.descricao }}</p>
+    </section>
+  }
+} @else {
+  <p class="aviso">Vaga não encontrada para {{ nome() }}.</p>
+}

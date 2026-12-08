@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { LOCALE_ID } from '@angular/core';
 import { registerLocaleData } from '@angular/common';
 import localePt from '@angular/common/locales/pt';
+import { provideRouter } from '@angular/router';
 import { DemoApi } from '../../core/dados/demo-api';
 import { Vaga } from '../../core/dados/modelos';
 import { empresaDaVaga, localDaVaga } from './rotulos';
@@ -10,7 +11,9 @@ import { VagaCard } from './vaga-card';
 registerLocaleData(localePt);
 
 async function renderizar(vaga: Vaga, recente = false) {
-  TestBed.configureTestingModule({ providers: [{ provide: LOCALE_ID, useValue: 'pt-BR' }] });
+  TestBed.configureTestingModule({
+    providers: [{ provide: LOCALE_ID, useValue: 'pt-BR' }, provideRouter([])],
+  });
   const fixture = TestBed.createComponent(VagaCard);
   fixture.componentRef.setInput('vaga', vaga);
   fixture.componentRef.setInput('recente', recente);
@@ -29,8 +32,9 @@ describe('VagaCard', () => {
     expect(el.textContent).toContain('Québec, QC · Híbrido');
     expect(el.textContent).toContain('Publicada em 4 dez.');
     expect(el.querySelectorAll('.chips li')).toHaveLength(3);
-    const link = el.querySelector<HTMLAnchorElement>('a')!;
+    const link = el.querySelector<HTMLAnchorElement>('a.btn')!;
     expect([link.href, link.rel]).toEqual([vaga.url, 'noopener']);
+    expect(el.querySelector('h2 a')?.getAttribute('href')).toBe(`/vagas/bruno/${vaga.id}`);
   });
 
   it('marca índice manual e status', async () => {

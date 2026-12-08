@@ -59,6 +59,16 @@
 
 .titulo {
   font-size: var(--fs-xl);
+
+  a {
+    color: var(--text);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+  }
 }
 
 .meta {
