@@ -56,7 +56,7 @@ def test_avaliar_sem_referencias():
 
 def test_aceita_sem_permis_vem_dos_extras(refs):
     a = coletar.avaliar(_vaga("software developer", "Outra", aceita_sem_permis=True), refs, HOJE)
-    assert "Aceita candidatos sem permis (provável LMIA)" in a.pontuacoes["bruno"].motivos
+    assert "+ Aceita quem não tem permis (provável LMIA)" in a.pontuacoes["bruno"].motivos
 
 
 # ---------------------------------------------------------------- avaliar_novas

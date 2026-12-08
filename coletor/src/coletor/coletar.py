@@ -85,7 +85,7 @@ def avaliar(vaga: VagaBruta, refs: repo.Referencias | None, hoje: date) -> Avali
             grupo=grupo,
             provincia=vaga.provincia,
             hoje=hoje,
-            aceita_sem_permis=vaga.extras.get("aceita_sem_permis") is True,
+            extras=vaga.extras,
         )
         for pessoa in PESSOAS
     }
