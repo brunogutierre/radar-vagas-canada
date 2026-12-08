@@ -52,6 +52,42 @@ Sem o segredo `RADAR_DB_URL`, o workflow termina sem fazer nada (útil em forks)
 
 A pontuação é **determinística** (regras sobre título, descrição e contexto da empresa) e guarda os "motivos" de cada nota, que aparecem na interface.
 
+### Regras de avaliação (tiradas dos currículos)
+
+`índice = relevância do cargo (0–3) + ajustes + bônus da empresa`. Resultado: **alto** ≥ 4, **médio** = 3, **baixo** ≤ 2. Relevância 0 não aparece.
+
+**Bruno** (sênior; Angular moderno, design system, web components; Java/Spring; permis fechado):
+
+| Sinal | Efeito |
+|---|---|
+| Angular (título ou descrição) | relevância 3; com Java/fullstack, prioridade 2 |
+| Java/Spring fullstack · backend · só citado | relevância 3 · 2 · 1 |
+| Frontend em outra stack (React, Vue) | relevância 1 |
+| Outra stack no título (Python, .NET, ABAP…) · júnior/estágio | não aparece |
+| Sênior, lead, staff, principal, architect | +1 |
+| Competências do CV na descrição (design system, NgRx, web components, Nx, Cypress…) | +1 |
+| Aceita quem não tem permis / LMIA / sponsorship | +1 |
+| Gestão de pessoas (manager, director; tech lead não conta) | −2 |
+| Só cidadão/residente permanente, sem sponsorship, habilitação Secret | −2 |
+
+**Mônica** (analista funcional SAP MM/SD, não programadora; fiscal com SAP; francês em francização):
+
+| Sinal | Efeito |
+|---|---|
+| SAP funcional com módulo (MM, SD, P2P, O2C, compras, supply chain) | relevância 3 |
+| SAP/ERP sem módulo · analista de negócios/sistemas, suporte de aplicações | relevância 2 (3 se a descrição citar SAP/ERP) |
+| Contas a pagar/receber · compras · fiscal | relevância 2 com SAP/ERP; 1 sem (compras sem SAP não aparece) |
+| Administrativo | relevância 1 (alternativa) |
+| SAP técnico: ABAP, BASIS, segurança, arquitetura, SuccessFactors, desenvolvimento | não aparece |
+| Chefia no título | −1 |
+| Exige francês avançado (texto ou idioma "French" no Job Bank) | −1 |
+
+**Empresa** (os dois): LMIA nos últimos 2 anos +1; designada no AIP na província da vaga +1.
+
+Os motivos são gravados com prefixo de sentido (`+` a favor, `−` contra, sem prefixo informativo), em ordem de peso; o site mostra os mais fortes no cartão.
+
+Depois de mudar as regras, rode **Actions → Coletar vagas → repontuar** (ou `python -m coletor repontuar`): recalcula as vagas gravadas sem perder status, índice manual e anotações, e tira de cada perfil só as vagas que ficaram irrelevantes e que ninguém tocou.
+
 ## Decisões de projeto
 
 | Decisão | Por quê |

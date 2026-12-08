@@ -13,6 +13,10 @@ on:
         description: "Máximo de páginas de vaga lidas (Crawl-delay de 5 s cada)"
         type: number
         default: 120
+      repontuar:
+        description: "Só recalcular a pontuação das vagas gravadas (sem buscar vagas novas)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -53,7 +57,12 @@ jobs:
           cache-dependency-path: coletor/pyproject.toml
       - if: steps.segredo.outputs.ok == 'true'
         run: pip install .
-      - if: steps.segredo.outputs.ok == 'true'
+      - if: steps.segredo.outputs.ok == 'true' && inputs.repontuar
+        name: Recalcular pontuação
+        env:
+          RADAR_DB_URL: ${{ secrets.RADAR_DB_URL }}
+        run: python -m coletor repontuar
+      - if: steps.segredo.outputs.ok == 'true' && !inputs.repontuar
         name: Coletar
         env:
           RADAR_DB_URL: ${{ secrets.RADAR_DB_URL }}
