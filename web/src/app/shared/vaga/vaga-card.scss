@@ -54,6 +54,11 @@
   color: var(--on-accent);
 }
 
+.rural {
+  background: var(--rural-tint);
+  color: var(--rural-text);
+}
+
 .status {
   background: var(--surface-3);
   color: var(--text);
@@ -90,6 +95,11 @@
 
   app-icon {
     --icon-size: 1rem;
+  }
+
+  .programa {
+    color: var(--rural-text);
+    font-weight: var(--fw-medium);
   }
 }
 

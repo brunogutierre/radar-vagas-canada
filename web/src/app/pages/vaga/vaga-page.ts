@@ -15,6 +15,7 @@ import {
   INDICES,
   ROTULO_GRUPO,
   ROTULO_INDICE,
+  ROTULO_RURAL,
   ROTULO_STATUS,
   Status,
   STATUS,
@@ -64,6 +65,7 @@ export class VagaPage {
   protected readonly mensagem = signal<{ tipo: 'ok' | 'erro'; texto: string } | null>(null);
 
   protected readonly rotuloGrupo = ROTULO_GRUPO;
+  protected readonly rotuloRural = ROTULO_RURAL;
   protected readonly rotuloIndice = ROTULO_INDICE;
   protected readonly opcoesStatus = STATUS.map((s) => ({ valor: s, rotulo: ROTULO_STATUS[s] }));
   protected readonly opcoesIndice = INDICES.map((i) => ({ valor: i, rotulo: ROTULO_INDICE[i] }));

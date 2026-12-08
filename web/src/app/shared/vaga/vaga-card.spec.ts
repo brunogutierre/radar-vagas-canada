@@ -61,6 +61,18 @@ describe('VagaCard', () => {
     expect(el.querySelectorAll('.porque li')).toHaveLength(3);
   });
 
+  it('vaga do programa Rural tem selo e a comunidade', async () => {
+    const vagas = await new DemoApi().listarVagas('bruno');
+    const rural = await renderizar(vagas.find((v) => v.rural)!);
+    expect(rural.querySelector('.selos .rural')?.textContent).toBe('Rural');
+    expect(rural.querySelector('.meta .programa')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Programa Rural: Empresa designada · Timmins e região (RCIP/FCIP)',
+    );
+    TestBed.resetTestingModule();
+    const comum = await renderizar(vagas.find((v) => !v.rural)!);
+    expect(comum.querySelector('.rural, .programa')).toBeNull();
+  });
+
   it('sem motivos, não mostra o bloco', async () => {
     const [vaga] = await new DemoApi().listarVagas('bruno');
     const el = await renderizar({ ...vaga, motivos: [] });

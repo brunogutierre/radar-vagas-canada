@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { ROTULO_INDICE, ROTULO_STATUS, Vaga } from '../../core/dados/modelos';
+import { ROTULO_INDICE, ROTULO_RURAL, ROTULO_STATUS, Vaga } from '../../core/dados/modelos';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../icon/icon';
 import { empresaDaVaga, localDaVaga, resumoMotivos } from './rotulos';
@@ -24,6 +24,9 @@ import { empresaDaVaga, localDaVaga, resumoMotivos } from './rotulos';
         @if (recente()) {
           <span class="nova">Nova</span>
         }
+        @if (v.rural) {
+          <span class="rural">Rural</span>
+        }
         @if (v.status !== 'novo') {
           <span class="status">{{ rotuloStatus[v.status] }}</span>
         }
@@ -36,6 +39,12 @@ import { empresaDaVaga, localDaVaga, resumoMotivos } from './rotulos';
         <ul class="meta">
           <li><app-icon name="building" />{{ empresa() }}</li>
           <li><app-icon name="map-pin" />{{ local() }}</li>
+          @if (v.rural) {
+            <li class="programa">
+              <app-icon name="sprout" /><span class="visually-hidden">Programa Rural:</span>
+              {{ rotuloRural[v.rural] }}{{ v.rural_comunidade ? ' · ' + v.rural_comunidade : '' }}
+            </li>
+          }
         </ul>
       </div>
 
@@ -78,6 +87,7 @@ export class VagaCard {
 
   protected readonly rotuloIndice = ROTULO_INDICE;
   protected readonly rotuloStatus = ROTULO_STATUS;
+  protected readonly rotuloRural = ROTULO_RURAL;
   protected readonly empresa = computed(() => empresaDaVaga(this.vaga()));
   protected readonly local = computed(() => localDaVaga(this.vaga()));
   protected readonly motivos = computed(() => resumoMotivos(this.vaga().motivos));

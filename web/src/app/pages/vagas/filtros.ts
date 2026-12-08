@@ -11,6 +11,8 @@ export interface Filtros {
   grupo: FiltroGrupo;
   status: FiltroStatus;
   indice: FiltroIndice;
+  /** Só vagas elegíveis ao programa Rural (?rural=1). */
+  rural: boolean;
 }
 
 /** Valores da URL (query params) → filtros válidos; o que não se reconhece vira o padrão. */
@@ -18,6 +20,7 @@ export function lerFiltros(params: {
   grupo?: string | null;
   status?: string | null;
   indice?: string | null;
+  rural?: string | null;
 }): Filtros {
   const de = <T extends string>(
     valor: string | null | undefined,
@@ -28,6 +31,7 @@ export function lerFiltros(params: {
     grupo: de<FiltroGrupo>(params.grupo, ['todos', ...GRUPOS], 'todos'),
     status: de<FiltroStatus>(params.status, ['ativas', 'todas', ...STATUS], 'ativas'),
     indice: de<FiltroIndice>(params.indice, ['todos', ...INDICES], 'todos'),
+    rural: params.rural === '1',
   };
 }
 
@@ -51,11 +55,16 @@ export function comparar(a: Vaga, b: Vaga): number {
   );
 }
 
-/** Aplica status e índice (não o grupo: as abas mostram a contagem de cada grupo). */
-export function filtrarSemGrupo(vagas: readonly Vaga[], f: Filtros): Vaga[] {
+/** Aplica status e índice (não o grupo nem o Rural: os botões mostram a contagem de cada um). */
+export function filtrarBase(vagas: readonly Vaga[], f: Filtros): Vaga[] {
   return vagas.filter(
     (v) => passaStatus(v, f.status) && (f.indice === 'todos' || v.indice_efetivo === f.indice),
   );
+}
+
+/** Status, índice e Rural (não o grupo: as abas mostram a contagem de cada grupo). */
+export function filtrarSemGrupo(vagas: readonly Vaga[], f: Filtros): Vaga[] {
+  return filtrarBase(vagas, f).filter((v) => !f.rural || v.rural !== null);
 }
 
 export function filtrar(vagas: readonly Vaga[], f: Filtros): Vaga[] {

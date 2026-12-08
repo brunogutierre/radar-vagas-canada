@@ -63,7 +63,7 @@ describe('VagaPage', () => {
   });
 
   it('adiciona anotação e limpa o campo; ignora texto vazio', async () => {
-    const { el, historico, estavel } = await abrir('/vagas/monica/5');
+    const { el, historico, estavel } = await abrir('/vagas/monica/6');
     const campo = el.querySelector('textarea')!;
     const enviar = async () => {
       el.querySelector<HTMLButtonElement>('.nota button')!.click();
@@ -85,6 +85,14 @@ describe('VagaPage', () => {
     const { el, escolher } = await abrir('/vagas/bruno/1', api);
     await escolher(0, 'descartada');
     expect(el.querySelector('.mensagem')?.textContent).toContain('Não foi possível salvar');
+  });
+
+  it('vaga do programa Rural mostra a situação e a comunidade', async () => {
+    const { el } = await abrir('/vagas/bruno/5');
+    expect(el.querySelector('.eyebrow')?.textContent?.trim()).toBe('Rural · Timmins e região');
+    expect(el.querySelector('.programa')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Programa Rural: Empresa designada · Timmins e região (RCIP/FCIP)',
+    );
   });
 
   it('vaga de outro perfil não aparece', async () => {

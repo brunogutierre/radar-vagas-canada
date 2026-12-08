@@ -30,8 +30,8 @@ describe('VagasPage', () => {
     const { el, titulos, abas } = await abrir('/vagas/bruno');
     expect(el.querySelector('h1')?.textContent).toBe('Bruno');
     expect(titulos()[0]).toBe('Développeur(se) Angular sénior');
-    expect(titulos()).toHaveLength(4);
-    expect(abas()).toEqual(['Todos 4', 'Quebec 1', 'Grandes cidades 2', 'Atlântico 1']);
+    expect(titulos()).toHaveLength(5);
+    expect(abas()).toEqual(['Todos 5', 'Quebec 1', 'Grandes cidades 2', 'Atlântico 1', 'Rural 1']);
     expect(el.querySelector('[aria-current=page]')?.textContent).toContain('Todos');
   });
 
@@ -54,6 +54,25 @@ describe('VagasPage', () => {
     await harness.fixture.whenStable();
     expect(TestBed.inject(Router).url).toBe('/vagas/monica?status=descartada');
     expect(titulos()).toEqual([vaga.titulo]);
+  });
+
+  it('o botão Rural liga e desliga o filtro na URL', async () => {
+    const { harness, el, titulos, abas } = await abrir('/vagas/monica');
+    const botao = el.querySelector<HTMLButtonElement>('button.programa')!;
+    expect(botao.getAttribute('aria-pressed')).toBe('false');
+    expect(botao.textContent).toContain('1');
+
+    botao.click();
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/vagas/monica?rural=1');
+    expect(botao.getAttribute('aria-pressed')).toBe('true');
+    expect(titulos()).toEqual(['Accounts Receivable Clerk (SAP)']);
+    expect(abas()).toEqual(['Todos 1', 'Rural 1']);
+
+    botao.click();
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/vagas/monica');
+    expect(titulos().length).toBeGreaterThan(1);
   });
 
   it('avisa quando o filtro não tem vagas', async () => {
