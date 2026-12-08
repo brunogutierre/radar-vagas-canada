@@ -169,11 +169,19 @@ class Detalhe:
     tipo_emprego: str | None = None
     quem_pode: tuple[str, ...] = ()
     site_empresa: str | None = None
+    idiomas: str | None = None
 
     @property
     def aceita_sem_permis(self) -> bool:
         """Vaga aberta a quem ainda não tem permis: o empregador pretende pedir LMIA."""
         return any("without a valid canadian work permit" in q.lower() for q in self.quem_pode)
+
+    @property
+    def so_cidadaos(self) -> bool:
+        """A lista de quem pode se candidatar não inclui residente temporário (permis)."""
+        return bool(self.quem_pode) and not any(
+            "temporary resident" in q.lower() or "work permit" in q.lower() for q in self.quem_pode
+        )
 
 
 def _texto_html(trecho: str) -> str:
@@ -199,6 +207,13 @@ def ler_detalhe(html: str) -> Detalhe:
         except ValueError:
             valida_ate = None
     tipo = arvore.css_first('[property="employmentType"]')
+    idiomas = None
+    for titulo in arvore.css("#comparisonchart h4"):
+        if (_texto(titulo) or "").lower() in ("languages", "langues"):
+            proximo = titulo.next
+            while proximo is not None and proximo.tag in ("-text", "-comment"):
+                proximo = proximo.next
+            idiomas = _texto(proximo) if proximo is not None else None
     site = arvore.css_first('[property="hiringOrganization"] a.external')
     return Detalhe(
         titulo_original=titulo_original,
@@ -207,6 +222,7 @@ def ler_detalhe(html: str) -> Detalhe:
         tipo_emprego=_texto(tipo),
         quem_pode=tuple(t for li in arvore.css(".job-audience li") if (t := _texto(li))),
         site_empresa=site.attributes.get("href") if site else None,
+        idiomas=idiomas,
     )
 
 
@@ -226,6 +242,9 @@ def detalhar(cliente: ClienteHttp, vaga: VagaBruta) -> VagaBruta:
     if detalhe.quem_pode:
         extras["quem_pode"] = "; ".join(detalhe.quem_pode)
         extras["aceita_sem_permis"] = detalhe.aceita_sem_permis
+        extras["so_cidadaos"] = detalhe.so_cidadaos
+    if detalhe.idiomas:
+        extras["idiomas"] = detalhe.idiomas
     if detalhe.site_empresa:
         extras["site_empresa"] = detalhe.site_empresa
     return replace(

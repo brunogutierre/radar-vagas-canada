@@ -6,7 +6,7 @@ import os
 from collections.abc import Sequence
 from pathlib import Path
 
-from coletor import coletar, consultas, repo, seed
+from coletor import coletar, consultas, repo, repontuar, seed
 from coletor.fontes import jobbank
 
 VARIAVEL_BANCO = "RADAR_DB_URL"
@@ -69,6 +69,20 @@ def _cmd_coletar(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_repontuar(args: argparse.Namespace) -> int:
+    with repo.conectar(_url_banco()) as conn:
+        resumo = repontuar.repontuar(conn, gravar=not args.dry_run)
+    acao = "simulação, nada gravado" if args.dry_run else "gravado"
+    log.info("Vagas reavaliadas: %d (%s)", resumo.vagas, acao)
+    for (pessoa, mudanca), n in sorted(resumo.mudancas.items()):
+        log.info("  %s: %s em %d vaga(s)", pessoa, mudanca, n)
+    for pessoa, n in sorted(resumo.incluidas.items()):
+        log.info("  %s: %d vaga(s) passam a aparecer", pessoa, n)
+    for pessoa, n in sorted(resumo.removidas.items()):
+        log.info("  %s: %d vaga(s) intocada(s) deixam de aparecer", pessoa, n)
+    return 0
+
+
 def _imprimir(resumo: coletar.Resumo) -> None:
     log.info(
         "Vistas: %d; já conhecidas: %d; novas relevantes: %d (%s); páginas lidas: %d; erros: %d",
@@ -109,6 +123,12 @@ def criar_parser() -> argparse.ArgumentParser:
         help="Máximo de páginas de vaga lidas na rodada",
     )
     p_col.set_defaults(func=_cmd_coletar)
+
+    p_rep = sub.add_parser(
+        "repontuar", help="Recalcula a pontuação das vagas gravadas (após mudar as regras)"
+    )
+    p_rep.add_argument("--dry-run", action="store_true", help="Só mostra o que mudaria")
+    p_rep.set_defaults(func=_cmd_repontuar)
     return parser
 
 
