@@ -130,6 +130,8 @@ def test_detalhe_de_vaga_publicada_no_jobbank():
         "a temporary resident of Canada with a valid work permit",
     )
     assert not d.aceita_sem_permis
+    assert not d.so_cidadaos
+    assert d.idiomas == "English"
     assert d.site_empresa == "http://www.mewlogic.com"
 
 
@@ -148,6 +150,13 @@ def test_aceita_sem_permis():
         quem_pode=("Other candidates with or without a valid Canadian work permit",)
     )
     assert d.aceita_sem_permis
+    assert not d.so_cidadaos
+
+
+def test_so_cidadaos_quando_nao_aceita_residente_temporario():
+    d = jobbank.Detalhe(quem_pode=("a Canadian citizen", "a permanent resident of Canada"))
+    assert d.so_cidadaos
+    assert not jobbank.Detalhe().so_cidadaos  # sem a lista, não dá para afirmar
 
 
 def test_detalhar_completa_a_vaga():
@@ -167,6 +176,8 @@ def test_detalhar_vaga_direta_registra_quem_pode():
     completa = jobbank.detalhar(cliente, vaga)
     assert completa.titulo == vaga.titulo
     assert completa.extras["aceita_sem_permis"] is False
+    assert completa.extras["so_cidadaos"] is False
+    assert completa.extras["idiomas"] == "English"
     assert completa.extras["site_empresa"] == "http://www.mewlogic.com"
     assert completa.extras["tipo_emprego"] == "Permanent employment Full time"
 
