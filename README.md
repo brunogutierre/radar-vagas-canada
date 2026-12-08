@@ -123,6 +123,11 @@ npm run build
 - **Padrões:** componentes standalone, `OnPush`, signals, parâmetros de rota como `input()` e páginas carregadas sob demanda.
 - **Sem SSR e sem i18n:** o app fica atrás de login (não há o que pré-renderizar para busca) e é usado só em português.
 
+**Publicação.** `.github/workflows/deploy.yml` publica o site no GitHub Pages a cada merge na `main` que mexe em `web/`. Também dá para disparar à mão.
+- A URL e a chave pública do Supabase vêm das *Variables* `SUPABASE_URL` e `SUPABASE_CHAVE` do repositório e viram `config.json` no build.
+- Sem elas, o site publicado é a **demonstração**, com vagas e empresas fictícias.
+- A chave pública pode ficar exposta: quem protege os dados é a RLS, e só os dois logins cadastrados em `pessoa` leem alguma coisa.
+
 ### Banco (migrações e regras de acesso)
 
 As migrações ficam em `supabase/migrations/`. Os testes aplicam as migrações num Postgres descartável, com um stub mínimo do ambiente Supabase (`supabase/tests/stub_supabase.sql`: papéis `anon`, `authenticated` e `service_role`, `auth.uid()`). Eles verificam as regras de acesso de cada papel.
