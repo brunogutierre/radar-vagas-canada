@@ -88,6 +88,23 @@ Os motivos são gravados com prefixo de sentido (`+` a favor, `−` contra, sem 
 
 Depois de mudar as regras, rode **Actions → Coletar vagas → repontuar** (ou `python -m coletor repontuar`): recalcula as vagas gravadas sem perder status, índice manual e anotações, e tira de cada perfil só as vagas que ficaram irrelevantes e que ninguém tocou.
 
+### Programa Rural (RCIP) e Rural Francophone (FCIP)
+
+Para residência permanente por esses programas, a oferta precisa vir de uma **empresa designada** pela comunidade e estar numa **ocupação prioritária** (NOC) dela ([IRCC](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/rural-franco-pilots.html)). Não há lista central: cada comunidade publica as suas no próprio site.
+
+- `coletor/src/coletor/dados/comunidades_rurais.json`: as 18 comunidades (14 RCIP e 6 FCIP; Sudbury e Timmins nos dois), com municípios, NOCs prioritários por programa, site e situação do intake. Fontes e data da leitura no arquivo.
+- `coletor/src/coletor/dados/empresas_designadas.csv`: empresas designadas das comunidades que publicam a lista, com a data de cada lista.
+- Cada vaga recebe `rural`:
+  - `designada`: empresa da lista;
+  - `ocupacao`: NOC prioritário;
+  - `comunidade`: só o local.
+- O NOC vem da página da vaga no Job Bank.
+- Uma consulta nacional de ocupações de escritório e contabilidade traz as vagas dessas comunidades. O Job Bank ignora a cidade na URL de busca, então o coletor descarta as que não são de uma comunidade.
+- As listas mudam todo ano. As de 2027 saem a partir de janeiro, e o RCIP vira programa permanente em 2027. Para atualizar:
+  1. edite o JSON e o CSV;
+  2. rode **repontuar**.
+- As listas de empresas designadas servem só para cruzar com vagas **publicadas**. As comunidades pedem que candidatos não contatem as empresas da lista diretamente.
+
 ## Decisões de projeto
 
 | Decisão | Por quê |

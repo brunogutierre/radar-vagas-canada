@@ -24,6 +24,8 @@ from coletor.grupos import classificar
 from coletor.http import ClienteHttp, ErroHttp
 from coletor.modelos import VagaBruta
 from coletor.pontuar import Pontuacao, pontuar
+from coletor.rural import Elegibilidade
+from coletor.rural import carregar as carregar_rural
 
 PESSOAS: tuple[Literal["bruno", "monica"], ...] = ("bruno", "monica")
 LIMITE_DETALHES = 120  # ~10 min com o Crawl-delay de 5 s
@@ -38,10 +40,16 @@ class Avaliacao:
     regiao: str | None
     casamento: Casamento | None
     pontuacoes: dict[str, Pontuacao]
+    rural: Elegibilidade | None = None
 
     @property
     def relevante(self) -> bool:
         return any(p.relevancia > 0 for p in self.pontuacoes.values())
+
+    @property
+    def vale_detalhar(self) -> bool:
+        """Relevante pelo título, ou numa comunidade Rural (o NOC só vem na página)."""
+        return self.relevante or self.rural is not None
 
 
 @dataclass
@@ -72,6 +80,15 @@ def avaliar(vaga: VagaBruta, refs: repo.Referencias | None, hoje: date) -> Avali
     grupo, regiao = classificar(
         vaga.cidade, vaga.provincia, vaga.modalidade, refs.sobrescritas if refs else None
     )
+    noc = vaga.extras.get("noc")
+    elegibilidade = carregar_rural().avaliar(
+        vaga.cidade, vaga.provincia, noc if isinstance(noc, str) else None, vaga.empresa_nome
+    )
+    if elegibilidade and elegibilidade.grupo_rural and grupo != "remoto":
+        grupo, regiao = "rural", elegibilidade.comunidade
+    if vaga.extras.get("so_rural") is True and elegibilidade is None:
+        sem_interesse = Pontuacao(0, "baixo", ["Fora das comunidades do programa Rural"])
+        return Avaliacao(vaga, grupo, regiao, None, dict.fromkeys(PESSOAS, sem_interesse))
     casamento = refs.casador.casar(vaga.empresa_nome) if refs else None
     dados = None
     if refs and casamento and casamento.confirmado:
@@ -86,10 +103,11 @@ def avaliar(vaga: VagaBruta, refs: repo.Referencias | None, hoje: date) -> Avali
             provincia=vaga.provincia,
             hoje=hoje,
             extras=vaga.extras,
+            rural=elegibilidade,
         )
         for pessoa in PESSOAS
     }
-    return Avaliacao(vaga, grupo, regiao, casamento, pontuacoes)
+    return Avaliacao(vaga, grupo, regiao, casamento, pontuacoes, elegibilidade)
 
 
 def avaliar_novas(
@@ -100,11 +118,12 @@ def avaliar_novas(
     resumo: Resumo,
     limite_detalhes: int = LIMITE_DETALHES,
 ) -> list[Avaliacao]:
-    """Avalia as vagas novas; as relevantes pelo título são detalhadas e reavaliadas."""
+    """Avalia as vagas novas; as relevantes pelo título (ou de comunidades Rurais) são
+    detalhadas e reavaliadas."""
     relevantes = []
     for vaga in novas:
         avaliacao = avaliar(vaga, refs, hoje)
-        if not avaliacao.relevante:
+        if not avaliacao.vale_detalhar:
             continue
         if resumo.detalhadas < limite_detalhes:
             try:
@@ -164,6 +183,6 @@ def coletar_jobbank(
     if conn and gravar:
         repo.marcar_vistas(conn, jobbank.FONTE, sorted(conhecidas))
         for a in resumo.avaliacoes:
-            repo.gravar_vaga(conn, a.vaga, a.grupo, a.regiao, a.casamento, a.pontuacoes)
+            repo.gravar_vaga(conn, a.vaga, a.grupo, a.regiao, a.casamento, a.pontuacoes, a.rural)
         conn.commit()
     return resumo

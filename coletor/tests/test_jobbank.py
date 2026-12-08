@@ -44,6 +44,7 @@ def test_vaga_publicada_direto_no_jobbank():
     assert vaga.publicada_em == date(2026, 12, 5)
     assert vaga.extras == {
         "consulta": "noc-13110",
+        "noc": "13110",
         "origem_anuncio": "Job Bank",
         "publicada_no_jobbank": True,
         "forma_candidatura": "Direct Apply",
@@ -56,7 +57,11 @@ def test_vaga_agregada_de_outro_site():
     assert hibrida.modalidade == "hibrido"
     assert hibrida.extras["origem_anuncio"] == "indeed.com"
     assert talent.modalidade is None
-    assert talent.extras == {"consulta": "noc-13110", "origem_anuncio": "Talent.com"}
+    assert talent.extras == {
+        "consulta": "noc-13110",
+        "noc": "13110",
+        "origem_anuncio": "Talent.com",
+    }
     assert (talent.cidade, talent.provincia) == ("Lethbridge", "AB")
 
 
@@ -178,9 +183,19 @@ def test_detalhar_vaga_direta_registra_quem_pode():
     assert completa.extras["aceita_sem_permis"] is False
     assert completa.extras["so_cidadaos"] is False
     assert completa.extras["idiomas"] == "English"
+    assert completa.extras["noc"] == "21232"  # o da página vale mais que o da consulta
     assert completa.extras["site_empresa"] == "http://www.mewlogic.com"
     assert completa.extras["tipo_emprego"] == "Permanent employment Full time"
 
 
 def test_detalhe_de_pagina_vazia():
     assert jobbank.ler_detalhe("<html></html>") == jobbank.Detalhe()
+
+
+def test_consulta_com_varios_nocs():
+    consulta = Consulta("rural", {"fn21": ("12200", "14100")}, so_rural=True)
+    assert consulta.noc is None  # não dá para saber qual NOC cada vaga tem
+    assert "fn21=12200&fn21=14100" in jobbank.url_busca(consulta)
+    vaga = jobbank.ler_pagina(FIXTURE.read_text(encoding="utf-8"), consulta)[0][0]
+    assert vaga.extras["so_rural"] is True
+    assert "noc" not in vaga.extras

@@ -15,6 +15,7 @@ from coletor.casar import Casador, Casamento
 from coletor.grupos import Sobrescritas, chave_cidade
 from coletor.modelos import VagaBruta
 from coletor.pontuar import ContextoEmpresa, Pontuacao
+from coletor.rural import Elegibilidade
 
 
 def conectar(url: str) -> psycopg.Connection:
@@ -97,16 +98,22 @@ def gravar_vaga(
     regiao: str | None,
     casamento: Casamento | None,
     pontuacoes: dict[str, Pontuacao],
+    rural: Elegibilidade | None = None,
 ) -> int:
     """Insere (ou atualiza) a vaga e a pontuação de cada perfil relevante. Devolve o id."""
     vaga_id = conn.execute(
         """
         insert into public.vaga (
           fonte, externo_id, url, titulo, empresa_nome, empresa_id, match_conf, cidade,
-          provincia, grupo, regiao, modalidade, salario, descricao, publicada_em, extras
-        ) values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+          provincia, grupo, regiao, modalidade, salario, descricao, publicada_em, extras,
+          rural, rural_comunidade
+        ) values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
         on conflict (fonte, externo_id) do update set
           titulo = excluded.titulo,
+          grupo = excluded.grupo,
+          regiao = excluded.regiao,
+          rural = excluded.rural,
+          rural_comunidade = excluded.rural_comunidade,
           descricao = coalesce(excluded.descricao, vaga.descricao),
           empresa_id = coalesce(vaga.empresa_id, excluded.empresa_id),
           match_conf = coalesce(vaga.match_conf, excluded.match_conf),
@@ -120,6 +127,7 @@ def gravar_vaga(
             casamento.confianca if casamento else None,
             vaga.cidade, vaga.provincia, grupo, regiao, vaga.modalidade, vaga.salario,
             vaga.descricao, vaga.publicada_em, Jsonb(vaga.extras),
+            rural.situacao if rural else None, rural.rotulo if rural else None,
         ),
     ).fetchone()[0]  # fmt: skip
     for pessoa, p in pontuacoes.items():
