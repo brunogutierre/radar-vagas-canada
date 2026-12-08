@@ -2,7 +2,9 @@
 -- localmente e no CI sem a Supabase CLI/Docker:
 --   * papéis anon, authenticated e service_role (este ignora RLS);
 --   * esquema auth com auth.users e auth.uid() lendo o claim "sub" do JWT;
---   * privilégios padrão: o Supabase concede tudo no esquema public a esses papéis.
+--   * privilégios padrão dos projetos criados a partir de 30/05/2026: tabelas e sequências
+--     novas do public NÃO são concedidas a anon/authenticated (as migrações concedem
+--     explicitamente o que for preciso).
 
 -- Papéis valem para o servidor inteiro: só cria se ainda não existirem.
 do $$
@@ -30,6 +32,6 @@ grant usage on schema auth to anon, authenticated, service_role;
 grant execute on function auth.uid() to anon, authenticated, service_role;
 grant usage on schema public to anon, authenticated, service_role;
 
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+alter default privileges in schema public grant all on tables to service_role;
+alter default privileges in schema public grant all on sequences to service_role;
 alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
