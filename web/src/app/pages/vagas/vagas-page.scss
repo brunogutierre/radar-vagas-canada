@@ -85,6 +85,31 @@
   }
 }
 
+// Colunas da linha no PC; o cartão (vaga-card) usa a mesma variável
+:host {
+  --colunas-vaga: 7rem minmax(0, 1.4fr) minmax(0, 1fr) 9rem;
+}
+
+.cabecalho {
+  display: none;
+
+  @media (min-width: $bp-md) {
+    display: grid;
+    grid-template-columns: var(--colunas-vaga);
+    gap: var(--sp-4);
+    padding: 0 var(--sp-4) var(--sp-2) calc(var(--sp-4) + 4px);
+    border-block-end: 1px solid var(--border);
+    color: var(--text-muted);
+    font: var(--fw-semibold) var(--fs-xs) / var(--lh-snug) var(--font-mono);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+
+    span:last-child {
+      text-align: end;
+    }
+  }
+}
+
 .lista {
   display: grid;
   gap: var(--sp-4);
@@ -92,12 +117,13 @@
   padding: 0;
   list-style: none;
 
-  @media (min-width: $bp-md) {
+  @media (min-width: $bp-sm) and (max-width: calc(#{$bp-md} - 1px)) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  @media (min-width: $bp-lg) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  @media (min-width: $bp-md) {
+    gap: var(--sp-2);
+    margin-block-start: var(--sp-2);
   }
 }
 

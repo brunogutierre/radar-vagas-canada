@@ -1,3 +1,5 @@
+@use 'breakpoints' as *;
+
 :host {
   display: block;
 }
@@ -91,6 +93,33 @@
   }
 }
 
+.porque {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 2px var(--sp-2);
+    border-radius: var(--r-xs);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-snug);
+  }
+
+  [data-tom='positivo'] {
+    background: var(--primary-tint);
+  }
+
+  [data-tom='negativo'] {
+    background: light-dark(#fbe4e2, #3b2124);
+    color: light-dark(#8a1c12, #ffb4a9);
+  }
+}
+
 .rodape {
   display: flex;
   flex-wrap: wrap;
@@ -100,6 +129,57 @@
   align-self: end;
 }
 
+.data {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+
+  app-icon {
+    --icon-size: 1rem;
+  }
+}
+
 .salario {
   font: var(--fw-medium) var(--fs-sm) / var(--lh-snug) var(--font-mono);
+}
+
+// PC: a mesma marcação vira uma linha de tabela (colunas alinhadas pelo cabeçalho da lista)
+@media (min-width: $bp-md) {
+  .cartao {
+    grid-template-columns: var(--colunas-vaga);
+    align-items: center;
+    gap: var(--sp-4);
+    padding: var(--sp-3) var(--sp-4);
+    border-radius: var(--r-sm);
+    box-shadow: none;
+  }
+
+  .selos {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .principal {
+    display: grid;
+    gap: var(--sp-1);
+  }
+
+  .titulo {
+    font-size: var(--fs-lg);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--sp-4);
+  }
+
+  .rodape {
+    flex-direction: column;
+    align-items: flex-end;
+    align-self: center;
+    gap: var(--sp-1);
+  }
 }

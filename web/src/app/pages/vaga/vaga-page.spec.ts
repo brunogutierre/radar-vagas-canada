@@ -39,6 +39,10 @@ describe('VagaPage', () => {
     expect(el.querySelector('.eyebrow')?.textContent?.trim()).toBe('Quebec · Québec');
     expect(el.textContent).toContain('Boréal Logiciels');
     expect(el.querySelector('.motivos')?.textContent).toContain('Empresa com LMIA recente');
+    const [primeiro] = el.querySelectorAll('.motivos li');
+    expect(primeiro.getAttribute('data-tom')).toBe('positivo');
+    expect(primeiro.textContent).toContain('Ponto a favor:');
+    expect(primeiro.textContent).not.toContain('+');
     expect(el.querySelector('.extras')?.textContent).toContain('Job Bank');
     expect(el.querySelector('.descricao')?.textContent).toContain('développeur Angular');
     expect(el.querySelector('.vazio')?.textContent).toBe('Nada registrado ainda.');

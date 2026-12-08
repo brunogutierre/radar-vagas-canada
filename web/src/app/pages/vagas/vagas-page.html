@@ -59,6 +59,9 @@
 } @else if (visiveis().length === 0) {
   <p class="aviso">Nenhuma vaga neste filtro.</p>
 } @else {
+  <div class="cabecalho" aria-hidden="true">
+    <span>Índice</span><span>Vaga</span><span>Por que interessa</span><span>Publicada</span>
+  </div>
   <ul class="lista">
     @for (vaga of visiveis(); track vaga.id) {
       <li><app-vaga-card [vaga]="vaga" [recente]="recentes().has(vaga.id)" /></li>

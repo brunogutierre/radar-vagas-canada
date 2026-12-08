@@ -3,9 +3,9 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { ROTULO_INDICE, ROTULO_STATUS, Vaga } from '../../core/dados/modelos';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../icon/icon';
-import { empresaDaVaga, localDaVaga } from './rotulos';
+import { empresaDaVaga, localDaVaga, resumoMotivos } from './rotulos';
 
-/** Cartão de uma vaga na lista. */
+/** Uma vaga na lista: cartão no celular, linha a partir de 900 px (só CSS). */
 @Component({
   selector: 'app-vaga-card',
   imports: [DatePipe, Icon, RouterLink],
@@ -29,27 +29,36 @@ import { empresaDaVaga, localDaVaga } from './rotulos';
         }
       </div>
 
-      <h2 class="titulo">
-        <a [routerLink]="['/vagas', v.pessoa_id, v.id]">{{ v.titulo }}</a>
-      </h2>
+      <div class="principal">
+        <h2 class="titulo">
+          <a [routerLink]="['/vagas', v.pessoa_id, v.id]">{{ v.titulo }}</a>
+        </h2>
+        <ul class="meta">
+          <li><app-icon name="building" />{{ empresa() }}</li>
+          <li><app-icon name="map-pin" />{{ local() }}</li>
+        </ul>
+      </div>
 
-      <ul class="meta">
-        <li><app-icon name="building" />{{ empresa() }}</li>
-        <li><app-icon name="map-pin" />{{ local() }}</li>
-        @if (v.publicada_em) {
-          <li><app-icon name="calendar" />Publicada em {{ v.publicada_em | date: 'd MMM' }}</li>
-        }
-      </ul>
-
-      @if (v.motivos.length) {
-        <ul class="chips" aria-label="Motivos do índice">
-          @for (motivo of v.motivos; track motivo) {
-            <li>{{ motivo }}</li>
+      @if (motivos().length) {
+        <ul class="porque" aria-label="Por que interessa">
+          @for (m of motivos(); track m.texto) {
+            <li [attr.data-tom]="m.tom">
+              @if (m.tom === 'negativo') {
+                <span aria-hidden="true">−</span><span class="visually-hidden">Ponto contra:</span>
+              }
+              {{ m.texto }}
+            </li>
           }
         </ul>
       }
 
       <div class="rodape">
+        @if (v.publicada_em) {
+          <span class="data"
+            ><app-icon name="calendar" /><span class="visually-hidden">Publicada em</span>
+            {{ v.publicada_em | date: 'd MMM' }}</span
+          >
+        }
         @if (v.salario) {
           <span class="salario">{{ v.salario }}</span>
         }
@@ -71,4 +80,5 @@ export class VagaCard {
   protected readonly rotuloStatus = ROTULO_STATUS;
   protected readonly empresa = computed(() => empresaDaVaga(this.vaga()));
   protected readonly local = computed(() => localDaVaga(this.vaga()));
+  protected readonly motivos = computed(() => resumoMotivos(this.vaga().motivos));
 }
