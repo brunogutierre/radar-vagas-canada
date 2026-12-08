@@ -48,7 +48,14 @@ class Consulta:
     """Uma busca no Job Bank: por ocupação (NOC) ou por palavra-chave."""
 
     nome: str
-    parametros: dict[str, str] = field(default_factory=dict)
+    parametros: dict[str, str | tuple[str, ...]] = field(default_factory=dict)
+    so_rural: bool = False  # só interessam as vagas das comunidades do programa Rural
+
+    @property
+    def noc(self) -> str | None:
+        """O NOC das vagas desta consulta, quando ela filtra por um só."""
+        noc = self.parametros.get("fn21")
+        return noc if isinstance(noc, str) else None
 
 
 def url_busca(consulta: Consulta, pagina: int = 1, dias: int | None = 2) -> str:
@@ -62,7 +69,7 @@ def url_busca(consulta: Consulta, pagina: int = 1, dias: int | None = 2) -> str:
         parametros["fage"] = str(dias)
     if pagina > 1:
         parametros["page"] = str(pagina)
-    return f"{URL_BUSCA}?{urlencode(parametros)}"
+    return f"{URL_BUSCA}?{urlencode(parametros, doseq=True)}"
 
 
 def _texto(no: LexborNode | None) -> str | None:
@@ -103,6 +110,10 @@ def _vaga_do_artigo(artigo: LexborNode, consulta: Consulta) -> VagaBruta | None:
     origem = _texto(artigo.css_first("li.source .job-source .wb-inv"))
 
     extras: dict[str, str | bool] = {"consulta": consulta.nome}
+    if consulta.noc:
+        extras["noc"] = consulta.noc
+    if consulta.so_rural:
+        extras["so_rural"] = True
     if origem:
         extras["origem_anuncio"] = origem
     if artigo.css_first(".flag .postedonJB") is not None:
@@ -170,6 +181,7 @@ class Detalhe:
     quem_pode: tuple[str, ...] = ()
     site_empresa: str | None = None
     idiomas: str | None = None
+    noc: str | None = None
 
     @property
     def aceita_sem_permis(self) -> bool:
@@ -223,6 +235,7 @@ def ler_detalhe(html: str) -> Detalhe:
         quem_pode=tuple(t for li in arvore.css(".job-audience li") if (t := _texto(li))),
         site_empresa=site.attributes.get("href") if site else None,
         idiomas=idiomas,
+        noc=_texto(arvore.css_first(".aa_jobbank_job_noccode")),
     )
 
 
@@ -245,6 +258,8 @@ def detalhar(cliente: ClienteHttp, vaga: VagaBruta) -> VagaBruta:
         extras["so_cidadaos"] = detalhe.so_cidadaos
     if detalhe.idiomas:
         extras["idiomas"] = detalhe.idiomas
+    if detalhe.noc:
+        extras["noc"] = detalhe.noc
     if detalhe.site_empresa:
         extras["site_empresa"] = detalhe.site_empresa
     return replace(

@@ -23,4 +23,16 @@ JOBBANK_MONICA = (
     Consulta("kw-sap", {"searchstring": "SAP"}),
 )
 
-JOBBANK = JOBBANK_BRUNO + JOBBANK_MONICA
+# Programa Rural: ocupações do perfil da Mônica que aparecem nas listas prioritárias das
+# comunidades (contabilidade, apoio de escritório). A busca é nacional (o Job Bank ignora a
+# cidade na URL); o coletor só aproveita as vagas das comunidades (ver coletor.rural).
+JOBBANK_RURAL = (
+    Consulta(
+        "rural-escritorio",
+        {"fn21": ("12200", "14100", "14101", "14200", "14201", "13111")},
+        so_rural=True,
+    ),
+)
+
+# As consultas amplas vêm primeiro: uma vaga achada por elas não fica restrita ao Rural.
+JOBBANK = JOBBANK_BRUNO + JOBBANK_MONICA + JOBBANK_RURAL
