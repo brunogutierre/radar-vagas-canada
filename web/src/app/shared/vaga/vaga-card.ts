@@ -1,13 +1,14 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { ROTULO_INDICE, ROTULO_STATUS, Vaga } from '../../core/dados/modelos';
+import { RouterLink } from '@angular/router';
 import { Icon } from '../icon/icon';
 import { empresaDaVaga, localDaVaga } from './rotulos';
 
 /** Cartão de uma vaga na lista. */
 @Component({
   selector: 'app-vaga-card',
-  imports: [DatePipe, Icon],
+  imports: [DatePipe, Icon, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let v = vaga();
@@ -28,7 +29,9 @@ import { empresaDaVaga, localDaVaga } from './rotulos';
         }
       </div>
 
-      <h2 class="titulo">{{ v.titulo }}</h2>
+      <h2 class="titulo">
+        <a [routerLink]="['/vagas', v.pessoa_id, v.id]">{{ v.titulo }}</a>
+      </h2>
 
       <ul class="meta">
         <li><app-icon name="building" />{{ empresa() }}</li>
