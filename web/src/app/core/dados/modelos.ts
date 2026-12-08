@@ -52,6 +52,19 @@ export const ROTULO_GRUPO: Record<Grupo, string> = {
   outros: 'Outros',
 };
 
+/**
+ * Programas Rural (RCIP) e Rural Francophone (FCIP). O coletor marca a melhor situação:
+ * empresa designada pela comunidade > ocupação (NOC) prioritária > só o local.
+ */
+export const SITUACOES_RURAL = ['designada', 'ocupacao', 'comunidade'] as const;
+export type SituacaoRural = (typeof SITUACOES_RURAL)[number];
+
+export const ROTULO_RURAL: Record<SituacaoRural, string> = {
+  designada: 'Empresa designada',
+  ocupacao: 'Ocupação prioritária',
+  comunidade: 'Comunidade do programa',
+};
+
 export type Modalidade = 'presencial' | 'hibrido' | 'remoto';
 
 /** Linha da lista (v_vaga_pessoa sem a descrição, que é grande). */
@@ -83,6 +96,9 @@ export interface Vaga {
   ultimo_lmia: string | null;
   aip_provincias: string[] | null;
   global_talent: boolean | null;
+  rural: SituacaoRural | null;
+  /** Ex.: "Timmins e região (FCIP)". */
+  rural_comunidade: string | null;
 }
 
 export const COLUNAS_LISTA: readonly (keyof Vaga)[] = [
@@ -112,6 +128,8 @@ export const COLUNAS_LISTA: readonly (keyof Vaga)[] = [
   'ultimo_lmia',
   'aip_provincias',
   'global_talent',
+  'rural',
+  'rural_comunidade',
 ];
 
 /** Página da vaga: a linha da lista mais descrição e dados da fonte. */

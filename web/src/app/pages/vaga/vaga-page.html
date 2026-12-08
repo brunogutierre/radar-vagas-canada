@@ -20,6 +20,12 @@
     <ul class="meta">
       <li><app-icon name="building" />{{ empresa() }}</li>
       <li><app-icon name="map-pin" />{{ local() }}</li>
+      @if (v.rural) {
+        <li class="programa">
+          <app-icon name="sprout" />Programa Rural: {{ rotuloRural[v.rural]
+          }}{{ v.rural_comunidade ? ' · ' + v.rural_comunidade : '' }}
+        </li>
+      }
       @if (v.publicada_em) {
         <li><app-icon name="calendar" />Publicada em {{ v.publicada_em | date: 'd MMM y' }}</li>
       }

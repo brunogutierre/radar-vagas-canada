@@ -32,6 +32,10 @@
   --on-accent: light-dark(#0f2a2e, #0a1a1c); /* 12.2 / 13.5 */
   --focus-ring: var(--primary);
 
+  /* programa Rural: terroso, distinto do índice (teal) e do "Nova" (lima) */
+  --rural-tint: light-dark(#f1e6d8, #3a2d1f);
+  --rural-text: light-dark(#6b4413, #f0d2a8); /* on rural-tint and on surface: >= 7 */
+
   /* hero: the 2021 gradient. White text only over hero-1 -> hero-2 (>= 5.36 / 7.74). */
   --hero-1: light-dark(#26596e, #0e3442);
   --hero-2: light-dark(#097961, #075e4c);

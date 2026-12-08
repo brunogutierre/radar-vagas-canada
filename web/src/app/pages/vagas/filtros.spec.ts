@@ -29,22 +29,28 @@ function vaga(dados: Partial<Vaga>): Vaga {
     ultimo_lmia: null,
     aip_provincias: null,
     global_talent: null,
+    rural: null,
+    rural_comunidade: null,
     ...dados,
   };
 }
 
 describe('lerFiltros', () => {
   it('usa os padrões quando não há parâmetro ou ele é inválido', () => {
-    expect(lerFiltros({})).toEqual({ grupo: 'todos', status: 'ativas', indice: 'todos' });
+    expect(lerFiltros({})).toEqual({
+      grupo: 'todos',
+      status: 'ativas',
+      indice: 'todos',
+      rural: false,
+    });
     expect(lerFiltros({ grupo: 'marte', status: 'x', indice: '' })).toEqual(lerFiltros({}));
   });
 
   it('aceita valores conhecidos', () => {
-    expect(lerFiltros({ grupo: 'atlantico', status: 'recusado', indice: 'alto' })).toEqual({
-      grupo: 'atlantico',
-      status: 'recusado',
-      indice: 'alto',
-    });
+    expect(
+      lerFiltros({ grupo: 'atlantico', status: 'recusado', indice: 'alto', rural: '1' }),
+    ).toEqual({ grupo: 'atlantico', status: 'recusado', indice: 'alto', rural: true });
+    expect(lerFiltros({ rural: 'sim' }).rural).toBe(false);
   });
 });
 
@@ -57,22 +63,36 @@ describe('filtrar', () => {
     vaga({ id: 5, indice_efetivo: 'alto', status: 'descartada' }),
     vaga({ id: 6, indice_efetivo: 'medio', grupo: 'atlantico', status: 'recusado' }),
     vaga({ id: 7, indice_efetivo: 'medio', grupo: null }),
+    vaga({ id: 8, indice_efetivo: 'baixo', grupo: 'rural', rural: 'ocupacao', status: 'recusado' }),
+    vaga({
+      id: 9,
+      indice_efetivo: 'medio',
+      grupo: 'atlantico',
+      rural: 'comunidade',
+      primeira_vez: '2026-12-03T08:00:00Z',
+    }),
   ];
   const ids = (f: Parameters<typeof lerFiltros>[0]) =>
     filtrar(vagas, lerFiltros(f)).map((v) => v.id);
 
   it('padrão: ativas, ordenadas por índice, prioridade e novidade', () => {
-    expect(ids({})).toEqual([3, 2, 4, 7, 1]);
+    expect(ids({})).toEqual([3, 2, 4, 9, 7, 1]);
   });
 
   it('por grupo (sem grupo conta como "outros")', () => {
     expect(ids({ grupo: 'outros' })).toEqual([7]);
-    expect(ids({ grupo: 'atlantico', status: 'todas' })).toEqual([6]);
+    expect(ids({ grupo: 'atlantico', status: 'todas' })).toEqual([9, 6]);
   });
 
   it('por status e índice', () => {
     expect(ids({ status: 'descartada' })).toEqual([5]);
-    expect(ids({ status: 'todas', indice: 'medio' })).toEqual([6, 7]);
+    expect(ids({ status: 'todas', indice: 'medio' })).toEqual([9, 6, 7]);
+  });
+
+  it('só programa Rural, junto com os outros filtros', () => {
+    expect(ids({ rural: '1' })).toEqual([9]);
+    expect(ids({ rural: '1', status: 'todas' })).toEqual([9, 8]);
+    expect(ids({ rural: '1', grupo: 'quebec' })).toEqual([]);
   });
 });
 

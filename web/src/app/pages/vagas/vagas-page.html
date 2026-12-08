@@ -24,6 +24,15 @@
   </nav>
 
   <div class="selects">
+    <button
+      class="programa"
+      type="button"
+      [attr.aria-pressed]="filtros().rural"
+      (click)="alternarRural()"
+    >
+      <app-icon name="sprout" />
+      Só programa Rural <span class="total">{{ totalRural() }}</span>
+    </button>
     <label>
       Status
       <select (change)="filtrarPor('status', $event)">
