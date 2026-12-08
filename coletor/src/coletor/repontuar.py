@@ -85,7 +85,7 @@ def repontuar(
             elif anterior != nova.indice:
                 resumo.mudancas[(pessoa, f"{anterior}→{nova.indice}")] += 1
         if gravar:
-            repo.gravar_vaga(conn, a.vaga, a.grupo, a.regiao, a.casamento, a.pontuacoes)
+            repo.gravar_vaga(conn, a.vaga, a.grupo, a.regiao, a.casamento, a.pontuacoes, a.rural)
     if gravar:
         conn.commit()
     return resumo

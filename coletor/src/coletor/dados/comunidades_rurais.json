@@ -1,0 +1,194 @@
+{
+  "_leia": "Comunidades dos programas Rural (RCIP) e Rural Francophone (FCIP), com os municípios cobertos e as ocupações prioritárias (NOC 2021) de cada programa. 'nocs': null = lista não publicada ou ilegível (a vaga só é marcada como 'comunidade'). Lista oficial das comunidades: https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/rural-franco-pilots.html. Dados lidos nos sites das comunidades em 2026-12-08; as listas de 2027 ainda não foram publicadas (o RCIP vira programa permanente em 2027). Atualize este arquivo quando saírem e rode 'repontuar'.",
+  "consultado_em": "2026-12-08",
+  "comunidades": [
+    {
+      "id": "pictou-county",
+      "nome": "Pictou County",
+      "provincia": "NS",
+      "url": "https://pcrcip.ca/",
+      "municipios": ["New Glasgow", "Pictou", "Stellarton", "Trenton", "Westville", "Pictou Landing"],
+      "programas": {
+        "RCIP": ["12200", "21211", "21220", "22212", "21301", "22301", "31120", "33103", "42202", "60020", "63200", "63202", "72100", "72310", "72400", "72402", "72410", "72411", "73210", "75101", "92014", "94132", "94152", "94201", "94211"]
+      },
+      "situacao": "Intake de 2026 encerrado; planejamento de 2027 em andamento."
+    },
+    {
+      "id": "north-bay",
+      "nome": "North Bay e região",
+      "provincia": "ON",
+      "url": "https://nbrcip.ca/",
+      "municipios": ["North Bay", "Callander", "Powassan", "Mattawa", "Sturgeon Falls", "West Nipissing", "Temagami", "East Ferris", "Bonfield", "Corbeil", "Astorville", "Latchford", "Parry Sound", "Burk's Falls", "Sundridge", "South River", "Kearney", "Magnetawan", "Seguin", "Emsdale"],
+      "programas": {
+        "RCIP": ["11100", "11102", "12200", "14400", "21232", "21300", "21310", "22220", "31301", "32101", "33100", "33102", "33103", "42201", "42202", "44101", "72100", "72106", "72200", "72300", "72400", "72404", "72410", "75110", "94110"]
+      },
+      "situacao": "Lista de empresas designadas ainda não publicada. Área: distritos de Nipissing e Parry Sound e Latchford."
+    },
+    {
+      "id": "sudbury",
+      "nome": "Sudbury",
+      "provincia": "ON",
+      "url": "https://investsudbury.ca/why-sudbury/newcomers/rcipfcip/",
+      "municipios": ["Sudbury", "Greater Sudbury", "Grand Sudbury", "Val Caron", "Hanmer", "Chelmsford", "Azilda", "Lively", "Garson", "Coniston", "Capreol", "Copper Cliff", "Dowling", "Val Therese", "Falconbridge", "Wahnapitae"],
+      "programas": {
+        "RCIP": ["21330", "22100", "22300", "22301", "22303", "22310", "31102", "31301", "32101", "32109", "33102", "33100", "33101", "42201", "42202", "42203", "44101", "70010", "72106", "72401", "72410", "72411", "72400", "73300", "74203"],
+        "FCIP": ["11200", "11202", "12112", "12200", "13100", "13110", "14101", "14200", "14201", "14404", "21223", "33102", "41402", "42201", "42202", "44101", "63102", "65100", "72106", "72310", "72400", "72410", "73300", "75110", "85100"]
+      },
+      "situacao": "RCIP 2026 encerrado; recomendações do programa permanente a partir de 01/03/2027. FCIP segue como piloto em 2026/2027."
+    },
+    {
+      "id": "timmins",
+      "nome": "Timmins e região",
+      "provincia": "ON",
+      "url": "https://timminsedc.com/immigration/",
+      "municipios": ["Timmins", "South Porcupine", "Porcupine", "Schumacher", "Hearst", "Kapuskasing", "Cochrane", "Kirkland Lake", "Temiskaming Shores", "New Liskeard", "Haileybury", "Iroquois Falls", "Smooth Rock Falls", "Moonbeam", "Matheson"],
+      "programas": {
+        "RCIP": ["12200", "22101", "21330", "31301", "32101", "32104", "33101", "33102", "42201", "42202", "44101", "72100", "72106", "72200", "72400", "72401", "72410", "73300", "73400", "74200", "74203", "75110", "84100", "85103", "95103"],
+        "FCIP": ["11102", "12200", "13110", "31301", "32101", "32104", "33101", "33102", "41221", "42201", "42202", "44101", "64400", "72106", "72400", "72401", "72410", "73300", "73400", "74203", "75110", "84100", "84120", "85103", "95103"]
+      },
+      "situacao": "Listas de 2026 atualizadas em 18/06/2026; empresas designadas em 07/10/2026."
+    },
+    {
+      "id": "sault-ste-marie",
+      "nome": "Sault Ste. Marie",
+      "provincia": "ON",
+      "url": "https://welcometossm.com/rcip/",
+      "municipios": ["Sault Ste. Marie", "Sault Ste Marie", "Prince Township"],
+      "programas": {"RCIP": null},
+      "situacao": "Publica só setores (sem NOCs). Próximo intake em 2027."
+    },
+    {
+      "id": "thunder-bay",
+      "nome": "Thunder Bay",
+      "provincia": "ON",
+      "url": "https://gotothunderbay.ca/immigration/",
+      "municipios": ["Thunder Bay", "Oliver Paipoonge", "Murillo", "Kakabeka Falls", "Neebing", "Shuniah", "Gillies", "Conmee", "O'Connor"],
+      "programas": {"RCIP": null},
+      "situacao": "RCIP 2026 encerrado; designação de empresas retoma no início de 2027. Listas não publicadas no site."
+    },
+    {
+      "id": "superior-east",
+      "nome": "Superior East",
+      "provincia": "ON",
+      "url": "https://superioreastcfdc.ca/superioreastcfdc.ca/index.php/en-ca/fcip",
+      "municipios": ["Chapleau", "Dubreuilville", "Wawa", "White River", "Hornepayne", "Manitouwadge"],
+      "programas": {
+        "FCIP": ["32101", "32102", "33102", "41220", "41221", "42202", "44101", "62010", "62020", "62022", "63200", "65100", "65201", "65310", "72106", "72200", "72310", "72400", "72410", "72429", "73201", "73400", "75110", "83100", "95103"]
+      },
+      "situacao": "Sem data de publicação das listas."
+    },
+    {
+      "id": "steinbach",
+      "nome": "Steinbach",
+      "provincia": "MB",
+      "url": "https://steinbachedc.com/rcip/",
+      "municipios": ["Steinbach"],
+      "programas": {"RCIP": null},
+      "situacao": "Site indisponível (404) em 2026-12-08: conferir área e ocupações."
+    },
+    {
+      "id": "altona-rhineland",
+      "nome": "Altona/Rhineland",
+      "provincia": "MB",
+      "url": "https://ared-rpga.com/immigration/rcip/",
+      "municipios": ["Altona", "Rhineland", "Plum Coulee"],
+      "programas": {
+        "RCIP": ["22212", "31301", "33102", "42202", "62020", "62100", "63200", "64400", "72100", "72106", "72401", "73401", "75101", "82030", "84120", "85100", "92012", "94105", "94140", "94141", "94152", "94204", "94213", "95106", "95109"]
+      },
+      "situacao": "Lista de 2026."
+    },
+    {
+      "id": "brandon",
+      "nome": "Brandon",
+      "provincia": "MB",
+      "url": "https://economicdevelopmentbrandon.com/rcip/rcip",
+      "municipios": ["Brandon"],
+      "programas": {"RCIP": null},
+      "situacao": "Site ilegível (erro de certificado) em 2026-12-08: conferir área e ocupações."
+    },
+    {
+      "id": "st-pierre-jolys",
+      "nome": "St-Pierre-Jolys",
+      "provincia": "MB",
+      "url": "https://villagestpierrejolys.ca/p/francophone-communities-immigration-pilot-program",
+      "municipios": ["St-Pierre-Jolys", "Saint-Pierre-Jolys", "St. Malo", "Otterburne", "De Salaberry"],
+      "programas": {
+        "FCIP": ["14100", "12200", "13110", "33102", "33109", "42202", "43100", "41302", "41221", "41220", "42201", "65201", "63200", "65310", "63202", "65312", "65100", "65102", "63100", "64400", "72106", "72300", "72410", "72411", "84120"]
+      },
+      "situacao": "Mapa da área e lista de empresas ilegíveis em 2026-12-08: municípios além de St-Pierre-Jolys a confirmar."
+    },
+    {
+      "id": "moose-jaw",
+      "nome": "Moose Jaw",
+      "provincia": "SK",
+      "url": "https://rcip.mjchamber.com/",
+      "municipios": ["Moose Jaw"],
+      "programas": {
+        "RCIP": ["33102", "33109", "42202", "44101", "42201", "12200", "14201", "13100", "63211", "72106", "74203", "72410", "72411", "73113", "75101", "22111", "95106", "94141", "65310", "65312", "73201", "64314", "60020", "62010", "63200"]
+      },
+      "situacao": "Lista de empresas designadas não publicada."
+    },
+    {
+      "id": "claresholm",
+      "nome": "Claresholm",
+      "provincia": "AB",
+      "url": "https://claresholm-rcip.ca/",
+      "municipios": ["Claresholm", "Granum", "Stavely"],
+      "programas": {
+        "RCIP": ["33102", "31301", "32101", "63200", "65202", "94103", "94140", "13110", "22100", "73100", "72310", "22301", "94106", "72014", "94124", "92022", "93200", "72404", "21390", "20010", "22232", "95106", "75119", "13100", "72600", "84120"]
+      },
+      "situacao": "Alocações de 2026 encerradas; prioridades de 2027 dependem de aprovação do IRCC."
+    },
+    {
+      "id": "west-kootenay",
+      "nome": "West Kootenay",
+      "provincia": "BC",
+      "url": "https://westkootenayimmigration.ca/",
+      "municipios": ["Castlegar", "Trail", "Nelson", "Rossland", "Kaslo", "Nakusp", "Creston", "Grand Forks", "Fruitvale", "Montrose", "Salmo", "Greenwood", "Midway", "New Denver", "Silverton", "Slocan", "Slocan Park", "South Slocan", "Christina Lake", "Rock Creek", "Genelle", "Robson", "Riondel", "Ainsworth", "Edgewood", "Thrums", "Warfield"],
+      "programas": {
+        "RCIP": ["11100", "12200", "13110", "31301", "32101", "33102", "42201", "42202", "44101", "60020", "60030", "62200", "63100", "63200", "63202", "64314", "65200", "72400", "72410", "73112", "73300", "75101", "75110", "94140", "95109"]
+      },
+      "situacao": "Piloto termina em 31/12/2026; intake de 2027 sem data."
+    },
+    {
+      "id": "north-okanagan-shuswap",
+      "nome": "North Okanagan-Shuswap",
+      "provincia": "BC",
+      "url": "https://rcipnorthokanaganshuswap.com/",
+      "municipios": ["Vernon", "Armstrong", "Ashton Creek", "Anglemont", "Blind Bay", "Celista", "Cherryville", "Coldstream", "Lavington", "Deep Creek", "Enderby", "Falkland", "Grindrod", "Lumby", "Malakwa", "Salmon Arm", "Scotch Creek", "Sicamous", "Silver Creek", "Sorrento", "Spallumcheen"],
+      "programas": {
+        "RCIP": ["12200", "13100", "13111", "14200", "21321", "32124", "33100", "33101", "33102", "42201", "42202", "60030", "62010", "62021", "63100", "63202", "65310", "72310", "72402", "72410", "73300", "75110", "90010", "94140", "94212"]
+      },
+      "situacao": "Prioridades atualizadas em nov/2026; empresas designadas em 30/11/2026. Próximo intake depende do IRCC."
+    },
+    {
+      "id": "peace-liard",
+      "nome": "Peace Liard (Nordeste da BC)",
+      "provincia": "BC",
+      "url": "https://www.nebcimmigration.ca/",
+      "municipios": ["Fort St. John", "Fort St John", "Dawson Creek", "Chetwynd", "Tumbler Ridge", "Taylor", "Pouce Coupe", "Hudson's Hope", "Fort Nelson"],
+      "programas": {"RCIP": null},
+      "situacao": "Lista de 25 NOCs não legível no site em 2026-12-08."
+    },
+    {
+      "id": "peninsule-acadienne",
+      "nome": "Péninsule acadienne",
+      "provincia": "NB",
+      "url": "https://inspirepeninsuleacadienne.ca/programme-pilote-immigration-communautes-francophones/",
+      "municipios": ["Caraquet", "Shippagan", "Tracadie", "Tracadie-Sheila", "Lamèque", "Neguac", "Paquetville", "Grande-Anse", "Saint-Isidore", "Bois-Gagnon", "Bertrand", "Le Goulet", "Saint-Léolin", "Pokemouche", "Inkerman", "Miscou", "Lameque"],
+      "programas": {
+        "FCIP": ["11102", "13110", "14201", "33102", "33103", "33109", "41402", "42201", "42202", "63200", "64100", "64101", "65100", "65200", "65201", "72106", "72200", "72300", "72310", "75101", "75110", "92012", "92013", "94111", "95106"]
+      },
+      "situacao": "Empresas designadas em 19/11/2026; designação contínua."
+    },
+    {
+      "id": "kelowna",
+      "nome": "Kelowna",
+      "provincia": "BC",
+      "url": "https://www.sdecb.com/en/pilot-program/",
+      "municipios": ["Kelowna", "West Kelowna"],
+      "programas": {"FCIP": null},
+      "situacao": "Lista de 2026 num Google Doc ilegível; todas as empresas designadas marcadas como 'não contratando'."
+    }
+  ]
+}

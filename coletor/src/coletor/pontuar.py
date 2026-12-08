@@ -22,6 +22,7 @@ from datetime import date
 from typing import Literal
 
 from coletor.nomes import sem_acento
+from coletor.rural import Elegibilidade
 
 Indice = Literal["alto", "medio", "baixo"]
 ANOS_LMIA_RECENTE = 2
@@ -295,6 +296,43 @@ def _ajustes_monica(titulo: str, texto: str, extras: Mapping[str, object], notas
     return ajuste
 
 
+# ---------------------------------------------------------------- programa Rural
+
+# Ocupações (NOC 2021) de cada perfil, de `perfis.json` da base de empresas: no Rural, uma
+# vaga numa delas conta mesmo que o título não diga muito ("office clerk", "bookkeeper").
+NOCS_PERFIL = {
+    "bruno": frozenset({"21230", "21231", "21232", "21233", "21234", "21222", "21223", "22220"}),
+    "monica": frozenset({
+        "13100", "13110", "13111", "12200", "14100", "14101", "14200", "14201", "11201",
+        "21221", "21222",
+    }),
+}  # fmt: skip
+
+
+def _relevancia_rural(
+    pessoa: str, relevancia: int, rural: Elegibilidade | None, noc: str | None, notas: _Notas
+) -> int:
+    """Ocupação do perfil que é prioritária na comunidade Rural: caminho direto para a
+    residência permanente. A vaga passa a valer pelo menos 2, mesmo com título genérico
+    ("bookkeeper", "office assistant") ou de família alternativa (administrativo)."""
+    if rural is None or rural.situacao == "comunidade" or noc not in NOCS_PERFIL[pessoa]:
+        return relevancia
+    if relevancia < 2:
+        notas.add(1, f"Ocupação do seu perfil (NOC {noc})")
+    return max(relevancia, 2)
+
+
+def _bonus_rural(rural: Elegibilidade | None, notas: _Notas) -> int:
+    if rural is None:
+        return 0
+    if rural.situacao == "designada":
+        return notas.add(2, f"Empresa designada no Rural: {rural.rotulo}")
+    if rural.situacao == "ocupacao":
+        return notas.add(1, f"Ocupação prioritária no Rural: {rural.rotulo}")
+    notas.add(0, f"Comunidade do Rural: {rural.rotulo}")
+    return 0
+
+
 # ---------------------------------------------------------------- empresa e índice
 
 
@@ -340,10 +378,12 @@ def pontuar(
     provincia: str | None = None,
     hoje: date | None = None,
     extras: Mapping[str, object] | None = None,
+    rural: Elegibilidade | None = None,
 ) -> Pontuacao:
     """Pontua uma vaga para um perfil. Relevância 0 significa "não mostrar".
 
-    `extras` vem da fonte (ex.: Job Bank): `aceita_sem_permis`, `so_cidadaos`, `idiomas`.
+    `extras` vem da fonte (ex.: Job Bank): `aceita_sem_permis`, `so_cidadaos`, `idiomas`,
+    `noc`. `rural`: a vaga é de uma comunidade dos programas Rural/FCIP (ver `coletor.rural`).
     """
     extras = extras or {}
     titulo_n = _normalizar(titulo)
@@ -354,6 +394,9 @@ def pontuar(
         relevancia, prioridade = _cargo_bruno(titulo_n, texto, notas)
     else:
         relevancia = _cargo_monica(titulo_n, texto, notas)
+    noc = extras.get("noc")
+    relevancia = _relevancia_rural(pessoa, relevancia, rural, noc if isinstance(noc, str) else None,
+                                   notas)  # fmt: skip
     if relevancia == 0:
         return Pontuacao(0, "baixo", notas.motivos())
     if pessoa == "bruno":
@@ -361,4 +404,5 @@ def pontuar(
     else:
         ajuste = _ajustes_monica(titulo_n, texto, extras, notas)
     ajuste += _bonus_empresa(contexto, grupo, provincia, hoje or date.today(), notas)
+    ajuste += _bonus_rural(rural, notas)
     return Pontuacao(relevancia, _indice(relevancia + ajuste), notas.motivos(), prioridade)

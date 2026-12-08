@@ -61,6 +61,16 @@ def test_gravar_vaga_so_perfis_relevantes(banco):
     assert linhas == [("bruno", 3, "alto", ["Angular"], 1, "novo")]
 
 
+def test_gravar_vaga_registra_rural(banco):
+    from coletor.rural import carregar
+
+    elegivel = carregar().avaliar("Timmins", "ON", "13110", None)
+    vaga_id = repo.gravar_vaga(banco, VAGA, "rural", "Timmins e região", None, PONTOS, elegivel)
+    assert banco.execute(
+        "select grupo, rural, rural_comunidade from public.vaga where id = %s", (vaga_id,)
+    ).fetchone() == ("rural", "ocupacao", "Timmins e região (FCIP)")
+
+
 def test_regravar_preserva_acompanhamento_e_junta_extras(banco):
     empresa = _empresa(banco)
     vaga_id = repo.gravar_vaga(
