@@ -22,7 +22,7 @@ import {
 import { RadarApi } from '../../core/dados/radar-api';
 import { nomeDaPessoa, PessoaId } from '../../core/pessoas';
 import { Icon } from '../../shared/icon/icon';
-import { empresaDaVaga, localDaVaga } from '../../shared/vaga/rotulos';
+import { empresaDaVaga, lerMotivo, localDaVaga } from '../../shared/vaga/rotulos';
 import { descreverEvento, extrasVisiveis } from './eventos';
 
 /** Página de uma vaga: dados, por que o índice, acompanhamento e linha do tempo. */
@@ -57,6 +57,7 @@ export class VagaPage {
     const v = this.vaga.value();
     return v ? localDaVaga(v) : '';
   });
+  protected readonly motivos = computed(() => (this.vaga.value()?.motivos ?? []).map(lerMotivo));
   protected readonly extras = computed(() => extrasVisiveis(this.vaga.value()?.extras ?? {}));
 
   protected readonly salvando = signal(false);

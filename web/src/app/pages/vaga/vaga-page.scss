@@ -166,6 +166,21 @@ textarea {
   gap: var(--sp-1);
   padding-inline-start: var(--sp-5);
   color: var(--text);
+
+  [data-tom='positivo']::marker {
+    content: '+  ';
+    color: var(--primary);
+    font-weight: var(--fw-bold);
+  }
+
+  [data-tom='negativo'] {
+    color: light-dark(#a1262b, #ff9d9d);
+
+    &::marker {
+      content: '−  ';
+      font-weight: var(--fw-bold);
+    }
+  }
 }
 
 .extras {

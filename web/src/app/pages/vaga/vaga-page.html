@@ -90,8 +90,15 @@
     <section class="bloco" aria-labelledby="porque">
       <h2 id="porque">Por que esse índice</h2>
       <ul class="motivos">
-        @for (motivo of v.motivos; track motivo) {
-          <li>{{ motivo }}</li>
+        @for (m of motivos(); track m.texto) {
+          <li [attr.data-tom]="m.tom">
+            @if (m.tom === 'negativo') {
+              <span class="visually-hidden">Ponto contra:</span>
+            } @else if (m.tom === 'positivo') {
+              <span class="visually-hidden">Ponto a favor:</span>
+            }
+            {{ m.texto }}
+          </li>
         }
       </ul>
       @if (extras().length) {
