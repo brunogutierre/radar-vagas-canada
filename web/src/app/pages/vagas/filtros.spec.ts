@@ -1,9 +1,10 @@
 import { Vaga } from '../../core/dados/modelos';
-import { contarPorGrupo, ehRecente, filtrar, lerFiltros } from './filtros';
+import { contarPorGrupo, ehRecente, filtrar, lerFiltros, saiuDoAr } from './filtros';
 
 function vaga(dados: Partial<Vaga>): Vaga {
   return {
     id: 1,
+    fonte: 'jobbank',
     pessoa_id: 'bruno',
     status: 'novo',
     relevancia: 3,
@@ -93,6 +94,26 @@ describe('filtrar', () => {
     expect(ids({ rural: '1' })).toEqual([9]);
     expect(ids({ rural: '1', status: 'todas' })).toEqual([9, 8]);
     expect(ids({ rural: '1', grupo: 'quebec' })).toEqual([]);
+  });
+});
+
+describe('vagas que saíram do ar', () => {
+  const vagas = [
+    vaga({ id: 1, fechada_em: '2026-12-07T08:00:00Z' }),
+    vaga({ id: 2, fechada_em: '2026-12-07T08:00:00Z', status: 'cadastro_feito' }),
+    vaga({ id: 3 }),
+  ];
+  const ids = (status?: string) => filtrar(vagas, lerFiltros({ status })).map((v) => v.id);
+
+  it('somem da lista padrão só se ainda estão como "Nova"', () => {
+    expect(saiuDoAr(vagas[0])).toBe(true);
+    expect(saiuDoAr(vagas[1])).toBe(false);
+    expect(ids().sort()).toEqual([2, 3]);
+  });
+
+  it('aparecem em "Todas" e no filtro do próprio status', () => {
+    expect(ids('todas').sort()).toEqual([1, 2, 3]);
+    expect(ids('novo').sort()).toEqual([1, 3]);
   });
 });
 
