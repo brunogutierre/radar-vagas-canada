@@ -69,3 +69,48 @@ jobs:
           CARGA_INICIAL: ${{ inputs.carga_inicial && '--carga-inicial' || '' }}
           LIMITE: ${{ inputs.limite_detalhes || 120 }}
         run: python -m coletor coletar $CARGA_INICIAL --limite-detalhes "$LIMITE"
+
+  # Quadros de vagas das próprias empresas (Greenhouse, Lever, Ashby, SmartRecruiters).
+  # Job separado: uma falha aqui não afeta o Job Bank, e roda em paralelo (outros hosts).
+  sites:
+    name: Sites das empresas
+    if: ${{ !inputs.repontuar }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: coletor
+    steps:
+      - name: Verificar segredo do banco
+        id: segredo
+        env:
+          RADAR_DB_URL: ${{ secrets.RADAR_DB_URL }}
+        run: |
+          if [ -z "$RADAR_DB_URL" ]; then
+            echo "::notice::Segredo RADAR_DB_URL não configurado: coleta pulada."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+        working-directory: .
+      - if: steps.segredo.outputs.ok == 'true'
+        uses: actions/checkout@v7
+      - if: steps.segredo.outputs.ok == 'true'
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: coletor/pyproject.toml
+      - if: steps.segredo.outputs.ok == 'true'
+        run: pip install .
+      # Procura o quadro de mais 100 empresas por noite (as de maior sugestão primeiro).
+      - if: steps.segredo.outputs.ok == 'true'
+        name: Descobrir quadros de vagas
+        env:
+          RADAR_DB_URL: ${{ secrets.RADAR_DB_URL }}
+        run: python -m coletor descobrir-ats --limite 100
+      - if: steps.segredo.outputs.ok == 'true'
+        name: Coletar dos quadros
+        env:
+          RADAR_DB_URL: ${{ secrets.RADAR_DB_URL }}
+        run: python -m coletor coletar-ats

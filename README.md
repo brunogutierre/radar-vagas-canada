@@ -41,8 +41,16 @@ O ponto mais difícil do sistema: são milhares de empresas-alvo, e cada uma pub
    - Job Bank (busca pública do governo, por NOC e palavra-chave, últimas 48 h). Empregadores que pedem LMIA em geral precisam anunciar lá, e o site também agrega Indeed, Talent.com e outros parceiros.
    - Agregadores com API gratuita: Adzuna e Jooble.
    - Alertas por e-mail do LinkedIn, Indeed, Jobillico, Talent.com e Eluta. Um Apps Script no Gmail envia cada alerta para a tabela `alerta_email` ([guia](apps-script/README.md)), e o coletor extrai as vagas. Workopolis e Glassdoor ficaram de fora porque hoje repetem as vagas do Indeed ([Wikipedia](https://en.wikipedia.org/wiki/Workopolis), [Glassdoor](https://www.glassdoor.ca/about/onelogin/)).
-2. **Vigiar empresas prioritárias.** Para algumas centenas de empresas, detecta uma vez qual plataforma de vagas elas usam e consulta diariamente o endpoint JSON público dessa plataforma, comparando com a lista anterior.
-   - Para sites próprios, o fallback é o `JobPosting` em JSON-LD (schema.org).
+2. **Vigiar empresas prioritárias.** Greenhouse, Lever, Ashby e SmartRecruiters publicam a lista de vagas de cada empresa em JSON público.
+   - **Descoberta** (`descobrir-ats`): toda noite, procura o quadro de mais 100 empresas, as de maior sugestão primeiro. Tenta slugs derivados do nome.
+     - Um quadro só é aceito se tiver vaga no Canadá e o nome da empresa na plataforma conferir.
+     - Quando a plataforma não informa o nome, o slug precisa ser o nome inteiro, o que evita homônimos como "double".
+     - Uma empresa procurada só é procurada de novo depois de 180 dias.
+   - **Coleta** (`coletar-ats`): lê a lista completa de cada quadro achado.
+     - As vagas já vêm com a descrição, então não é preciso ler a página de cada uma.
+     - As vagas que saem da lista ganham `fechada_em`.
+     - Um quadro com 3 falhas seguidas vira `quebrada`.
+   - **Workday:** usado por várias grandes empresas (CGI, Desjardins, Ubisoft), não tem slug previsível. Pode ser cadastrado à mão em `fonte_empresa` numa próxima etapa.
 
 **Rodada noturna** (`.github/workflows/coletar.yml`, 08:00 UTC, ou manual em *Actions → Coletar vagas*):
 1. roda as consultas de cada perfil (`coletor/src/coletor/consultas.py`); uma consulta com falha não derruba as outras;
