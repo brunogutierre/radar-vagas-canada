@@ -59,6 +59,12 @@
   color: var(--rural-text);
 }
 
+.encerrada {
+  background: var(--surface-3);
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
 .status {
   background: var(--surface-3);
   color: var(--text);

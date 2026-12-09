@@ -35,9 +35,17 @@ export function lerFiltros(params: {
   };
 }
 
+/**
+ * A empresa tirou o anúncio do ar (só as fontes que dão a lista completa sabem disso).
+ * Some da lista padrão só se ninguém mexeu nela; em acompanhamento, continua visível.
+ */
+export function saiuDoAr(vaga: Vaga): boolean {
+  return vaga.fechada_em !== null && vaga.status === 'novo';
+}
+
 function passaStatus(vaga: Vaga, status: FiltroStatus): boolean {
   if (status === 'todas') return true;
-  if (status === 'ativas') return !ENCERRADOS.includes(vaga.status);
+  if (status === 'ativas') return !ENCERRADOS.includes(vaga.status) && !saiuDoAr(vaga);
   return vaga.status === status;
 }
 
