@@ -227,3 +227,12 @@ textarea {
     margin: 0;
   }
 }
+
+.encerrada {
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+  border-inline-start: 4px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--text);
+}

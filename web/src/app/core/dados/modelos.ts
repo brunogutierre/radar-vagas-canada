@@ -65,11 +65,25 @@ export const ROTULO_RURAL: Record<SituacaoRural, string> = {
   comunidade: 'Comunidade do programa',
 };
 
+/** De onde a vaga veio (vaga.fonte). Fontes novas sem rótulo aparecem com o nome cru. */
+export const ROTULO_FONTE: Record<string, string> = {
+  jobbank: 'Job Bank',
+  greenhouse: 'Site da empresa (Greenhouse)',
+  lever: 'Site da empresa (Lever)',
+  ashby: 'Site da empresa (Ashby)',
+  smartrecruiters: 'Site da empresa (SmartRecruiters)',
+};
+
+export function rotuloFonte(fonte: string): string {
+  return ROTULO_FONTE[fonte] ?? fonte;
+}
+
 export type Modalidade = 'presencial' | 'hibrido' | 'remoto';
 
 /** Linha da lista (v_vaga_pessoa sem a descrição, que é grande). */
 export interface Vaga {
   id: number;
+  fonte: string;
   pessoa_id: PessoaId;
   status: Status;
   relevancia: number;
@@ -103,6 +117,7 @@ export interface Vaga {
 
 export const COLUNAS_LISTA: readonly (keyof Vaga)[] = [
   'id',
+  'fonte',
   'pessoa_id',
   'status',
   'relevancia',
@@ -134,7 +149,6 @@ export const COLUNAS_LISTA: readonly (keyof Vaga)[] = [
 
 /** Página da vaga: a linha da lista mais descrição e dados da fonte. */
 export interface VagaDetalhe extends Vaga {
-  fonte: string;
   descricao: string | null;
   extras: Record<string, unknown>;
   match_conf: number | null;

@@ -73,6 +73,15 @@ describe('VagaCard', () => {
     expect(comum.querySelector('.rural, .programa')).toBeNull();
   });
 
+  it('vaga fora do ar ganha o selo "Encerrada"', async () => {
+    const [vaga] = await new DemoApi().listarVagas('bruno');
+    const aberta = await renderizar(vaga);
+    expect(aberta.querySelector('.encerrada')).toBeNull();
+    TestBed.resetTestingModule();
+    const fechada = await renderizar({ ...vaga, fechada_em: '2026-12-07T08:00:00Z' });
+    expect(fechada.querySelector('.selos .encerrada')?.textContent).toBe('Encerrada');
+  });
+
   it('sem motivos, não mostra o bloco', async () => {
     const [vaga] = await new DemoApi().listarVagas('bruno');
     const el = await renderizar({ ...vaga, motivos: [] });

@@ -33,6 +33,12 @@
         <li class="salario">{{ v.salario }}</li>
       }
     </ul>
+    @if (v.fechada_em) {
+      <p class="encerrada" role="note">
+        Anúncio fora do ar desde {{ v.fechada_em | date: 'd MMM y' }}: a empresa tirou a vaga do
+        site. O link pode não funcionar mais.
+      </p>
+    }
     <a class="btn btn--primary" [href]="v.url" target="_blank" rel="noopener">
       Ver anúncio e candidatar-se <app-icon name="external-link" />
       <span class="visually-hidden">(abre em nova aba)</span>
@@ -107,16 +113,18 @@
           </li>
         }
       </ul>
-      @if (extras().length) {
-        <dl class="extras">
-          @for (x of extras(); track x.rotulo) {
-            <div>
-              <dt>{{ x.rotulo }}</dt>
-              <dd>{{ x.valor }}</dd>
-            </div>
-          }
-        </dl>
-      }
+      <dl class="extras">
+        <div>
+          <dt>Fonte</dt>
+          <dd>{{ fonte() }}</dd>
+        </div>
+        @for (x of extras(); track x.rotulo) {
+          <div>
+            <dt>{{ x.rotulo }}</dt>
+            <dd>{{ x.valor }}</dd>
+          </div>
+        }
+      </dl>
     </section>
   </div>
 

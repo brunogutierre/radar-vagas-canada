@@ -44,6 +44,12 @@ describe('VagaPage', () => {
     expect(primeiro.textContent).toContain('Ponto a favor:');
     expect(primeiro.textContent).not.toContain('+');
     expect(el.querySelector('.extras')?.textContent).toContain('Job Bank');
+    const [fonte] = el.querySelectorAll('.extras div');
+    expect([
+      fonte.querySelector('dt')?.textContent,
+      fonte.querySelector('dd')?.textContent,
+    ]).toEqual(['Fonte', 'Job Bank']);
+    expect(el.querySelector('.encerrada')).toBeNull();
     expect(el.querySelector('.descricao')?.textContent).toContain('développeur Angular');
     expect(el.querySelector('.vazio')?.textContent).toBe('Nada registrado ainda.');
   });
@@ -93,6 +99,14 @@ describe('VagaPage', () => {
     expect(el.querySelector('.programa')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
       'Programa Rural: Empresa designada · Timmins e região (RCIP/FCIP)',
     );
+  });
+
+  it('vaga encerrada avisa e mostra a fonte da empresa', async () => {
+    const vagas = await new DemoApi().listarVagas('monica');
+    const fechada = vagas.find((v) => v.fechada_em)!;
+    const { el } = await abrir(`/vagas/monica/${fechada.id}`);
+    expect(el.querySelector('.encerrada')?.textContent).toContain('Anúncio fora do ar desde');
+    expect(el.querySelector('.extras')?.textContent).toContain('Site da empresa (SmartRecruiters)');
   });
 
   it('vaga de outro perfil não aparece', async () => {

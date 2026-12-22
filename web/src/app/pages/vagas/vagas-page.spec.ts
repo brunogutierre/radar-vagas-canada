@@ -75,6 +75,14 @@ describe('VagasPage', () => {
     expect(titulos().length).toBeGreaterThan(1);
   });
 
+  it('vaga encerrada e ainda "Nova" só aparece em "Todas"', async () => {
+    const { titulos } = await abrir('/vagas/monica');
+    expect(titulos()).not.toContain('SAP SD Functional Consultant');
+    TestBed.resetTestingModule();
+    const todas = await abrir('/vagas/monica?status=todas');
+    expect(todas.titulos()).toContain('SAP SD Functional Consultant');
+  });
+
   it('avisa quando o filtro não tem vagas', async () => {
     const { el } = await abrir('/vagas/monica?status=sucesso');
     expect(el.textContent).toContain('Nenhuma vaga neste filtro.');

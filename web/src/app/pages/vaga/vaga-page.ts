@@ -17,6 +17,7 @@ import {
   ROTULO_INDICE,
   ROTULO_RURAL,
   ROTULO_STATUS,
+  rotuloFonte,
   Status,
   STATUS,
 } from '../../core/dados/modelos';
@@ -58,6 +59,7 @@ export class VagaPage {
     const v = this.vaga.value();
     return v ? localDaVaga(v) : '';
   });
+  protected readonly fonte = computed(() => rotuloFonte(this.vaga.value()?.fonte ?? ''));
   protected readonly motivos = computed(() => (this.vaga.value()?.motivos ?? []).map(lerMotivo));
   protected readonly extras = computed(() => extrasVisiveis(this.vaga.value()?.extras ?? {}));
 

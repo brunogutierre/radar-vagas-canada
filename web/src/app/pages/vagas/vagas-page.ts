@@ -85,7 +85,7 @@ export class VagasPage {
   });
 
   protected readonly opcoesStatus = [
-    { valor: 'ativas', rotulo: 'Ativas (sem recusadas e descartadas)' },
+    { valor: 'ativas', rotulo: 'Ativas (sem encerradas e descartes)' },
     { valor: 'todas', rotulo: 'Todas' },
     ...STATUS.map((s) => ({ valor: s, rotulo: ROTULO_STATUS[s] })),
   ];

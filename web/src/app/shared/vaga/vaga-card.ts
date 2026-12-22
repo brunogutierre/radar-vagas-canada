@@ -27,6 +27,9 @@ import { empresaDaVaga, localDaVaga, resumoMotivos } from './rotulos';
         @if (v.rural) {
           <span class="rural">Rural</span>
         }
+        @if (v.fechada_em) {
+          <span class="encerrada">Encerrada</span>
+        }
         @if (v.status !== 'novo') {
           <span class="status">{{ rotuloStatus[v.status] }}</span>
         }

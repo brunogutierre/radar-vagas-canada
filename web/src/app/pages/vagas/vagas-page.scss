@@ -62,6 +62,7 @@
   label {
     display: grid;
     flex: 1 1 12rem;
+    min-inline-size: 0;
     gap: var(--sp-1);
     color: var(--text-muted);
     font-size: var(--fs-sm);
@@ -69,6 +70,8 @@
   }
 
   select {
+    inline-size: 100%;
+    min-inline-size: 0; // a opção mais longa não alarga a página no celular
     min-block-size: var(--target);
     padding-inline: var(--sp-3);
     border: 1px solid var(--border-strong);
