@@ -6,8 +6,9 @@ import os
 from collections.abc import Sequence
 from pathlib import Path
 
-from coletor import coletar, consultas, repo, repontuar, seed
+from coletor import coletar, coletar_ats, consultas, descobrir, repo, repontuar, seed
 from coletor.fontes import jobbank
+from coletor.http import ClienteHttp
 
 VARIAVEL_BANCO = "RADAR_DB_URL"
 log = logging.getLogger("coletor")
@@ -83,6 +84,34 @@ def _cmd_repontuar(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_descobrir_ats(args: argparse.Namespace) -> int:
+    with repo.conectar(_url_banco()) as conn, ClienteHttp() as cliente:
+        resumo = descobrir.descobrir(conn, cliente, limite=args.limite, gravar=not args.dry_run)
+    log.info(
+        "Empresas procuradas: %d; quadros achados: %d; erros: %d",
+        resumo.verificadas, len(resumo.achados), len(resumo.erros),
+    )  # fmt: skip
+    for a in resumo.achados:
+        log.info("  %s → %s/%s (%d vagas no Canadá)", a.empresa, a.tipo, a.slug, a.vagas_canada)
+    for erro in resumo.erros:
+        log.warning("  erro: %s", erro)
+    return 0
+
+
+def _cmd_coletar_ats(args: argparse.Namespace) -> int:
+    with repo.conectar(_url_banco()) as conn, ClienteHttp() as cliente:
+        execucao = None if args.dry_run else repo.iniciar_execucao(conn, coletar_ats.FONTE_EXECUCAO)
+        resumo = coletar_ats.coletar_ats(conn, cliente, gravar=not args.dry_run)
+        if execucao is not None:
+            repo.finalizar_execucao(
+                conn, execucao, status=resumo.status, vistas=resumo.vistas,
+                novas=resumo.novas_relevantes, erros=len(resumo.erros),
+                detalhes=resumo.detalhes(),
+            )  # fmt: skip
+    _imprimir(resumo)
+    return 0
+
+
 def _imprimir(resumo: coletar.Resumo) -> None:
     log.info(
         "Vistas: %d; já conhecidas: %d; novas relevantes: %d (%s); páginas lidas: %d; erros: %d",
@@ -129,6 +158,19 @@ def criar_parser() -> argparse.ArgumentParser:
     )
     p_rep.add_argument("--dry-run", action="store_true", help="Só mostra o que mudaria")
     p_rep.set_defaults(func=_cmd_repontuar)
+
+    p_desc = sub.add_parser(
+        "descobrir-ats", help="Procura os quadros de vagas das empresas prioritárias"
+    )
+    p_desc.add_argument("--limite", type=int, default=100, help="Empresas por rodada")
+    p_desc.add_argument("--dry-run", action="store_true", help="Não grava nada no banco")
+    p_desc.set_defaults(func=_cmd_descobrir_ats)
+
+    p_ats = sub.add_parser(
+        "coletar-ats", help="Lê os quadros de vagas das empresas (Greenhouse, Lever…)"
+    )
+    p_ats.add_argument("--dry-run", action="store_true", help="Não grava nada no banco")
+    p_ats.set_defaults(func=_cmd_coletar_ats)
     return parser
 
 
